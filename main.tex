@@ -1,0 +1,2238 @@
+\documentclass[a4paper,14pt]{article}
+\input{preamble.tex}
+
+\begin{document}
+    \begin{center}
+        \LARGE Билеты по машинному обучению.
+    \end{center}
+
+    \section{Билет №1}
+    \linespread{1.10}\small
+    \setlength{\parskip}{0.35em}
+
+    \subsection*{Основа}
+
+    В датасете есть:
+    \begin{itemize}
+        \item Объект --- одно наблюдение.
+        \item Признаки $x_i$ --- характеристики объекта.
+        \item Таргет $y_i$ --- целевое значение.
+    \end{itemize}
+    
+    Датасет обычно делится на:
+    \begin{itemize}
+        \item Обучающая выборка --- обучаем модель.
+        \item Валидационная выборка --- выбираем модель и её настройки.
+        \item Тестовая выборка --- оцениваем итоговое качество.
+    \end{itemize}
+
+    Задачи:
+    \begin{itemize}
+        \item Классификация --- предсказываем класс.
+        \item Регрессия --- предсказываем число.
+        \item Кластеризация --- разбиваем объекты на группы по сходству.
+    \end{itemize}
+    \begin{Def}
+        С учителем --- учимся по парам $(x_i,y_i)$. Без учителя --- ищем структуру по одним $x_i$.
+    \end{Def}
+
+    \begin{Def}
+        Метрика --- оценка качества (accuracy, F1, ROC-AUC, MSE).
+    \end{Def}
+    \begin{Def}
+        Потеря $\ell(y,\hat y)$ --- штраф за прогноз. При обучении минимизируем среднюю потерю.
+        \begin{align*}
+            \mathrm{MSE} &= \frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2,\\
+            \mathrm{LogLoss}(y,p) &= -y\log p-(1-y)\log(1-p),
+            \quad y\in\{0,1\},\quad p=P(y=1\mid x).
+        \end{align*}
+    \end{Def}
+    \begin{Def}
+        Недообучение --- ошибки обучения и валидации велики. Переобучение --- ошибка обучения мала, ошибка валидации заметно выше.
+    \end{Def}
+    \begin{Def}
+        Кривые обучения --- графики, которые показывают, как меняется качество модели в процессе обучения.
+    \end{Def}
+    \begin{Def}
+        Двойной спуск (double descent) — явление, при котором ошибка модели сначала снижается, затем растёт, а потом снова снижается. Рассматривается график ошибки от количества эпох или от количества параметров.
+    \end{Def}
+
+    \begin{Def}
+        Параметры --- находим при обучении (веса модели). Гиперпараметры --- задаём до обучения ($k$ в kNN), подбираем по валидации.
+    \end{Def}
+
+    \subsection*{Кросс-валидация}
+    \begin{Def}
+        Кросс-валидация — способ оценить модель на нескольких разбиениях данных, чтобы результат меньше зависел от того, какие примеры попали в train и validation.
+    \end{Def}
+    $K$-fold --- делим данные на $K$ частей. По очереди проверяем на каждой части, обучаем на остальных. Оценки усредняем.\\
+    Стратифицированная --- сохраняем доли классов. Например, при классификации спам/не спам в каждой части 50\% спама.\\
+    Групповая --- держим объекты одной группы в одной части. Например, при обучение на книге - в одной группе текст из соседних страниц.\\
+    Leave-one-out --- проверяем по одному объекту ($K$-fold при $K=N$). 
+
+    \subsection*{Метод $k$ ближайших соседей (kNN)}
+    \begin{enumerate}
+        \item Считаем расстояние от нового объекта до обучающих. Например, евклидовое:
+        \[d(x,y)=\sqrt{\sum_{j=1}^{m}(x_j-y_j)^2}\]
+        \item Выбираем \(k\) ближайших.
+        \item Для классификации берём наиболее частый класс, для регрессии — обычно среднее значение соседей.
+    \end{enumerate}
+
+    \subsection*{Центроидный классификатор}
+    \begin{enumerate}
+        \item Для каждого класса находим средний вектор признаков (центроид).
+        \item Объект относим к классу ближайшего центроида.
+    \end{enumerate}
+
+    \subsection*{Наивный байесовский классификатор}
+    Признаки условно независимы при фиксированном классе $c$.
+    \[
+        \hat y=\operatorname*{arg\,max}_c P(c)\prod_{j=1}^{d}p(x_j\mid c),
+    \]
+    где $p$ --- условная вероятность или плотность. \\
+    При обучение оцениваем вероятность $P(c)$ и $P(x\mid c)$
+
+    \subsection*{Метод $K$ средних (KMeans)}
+    \begin{enumerate}
+        \item Выбираем $K$ начальных центров.
+        \item Относим каждый объект к ближайшему центру.
+        \item Пересчитываем центры как средние объектов кластеров.
+        \item Повторяем шаги 2--3 до стабилизации.
+    \end{enumerate}
+    \[
+        \sum_{i=1}^{n}\lVert x_i-\mu_{c_i}\rVert^2 \longrightarrow \min,
+    \]
+    где $c_i$ --- кластер объекта $i$.
+
+    \subsection*{Bias--variance decomposition}
+    \label{sec:bias-variance}
+    \begin{itemize}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item $x$ --- тестовый объект, $X$ --- обучающая выборка, $a=a(x,X)$ --- прогноз.
+        \item $y=f+\varepsilon$, где $f=f(x)$, $\EE_\varepsilon\varepsilon=0$ и $\EE_\varepsilon\varepsilon^2=\sigma^2$.
+    \end{itemize}
+
+    \begin{enumerate}
+        \item Выделяем шум. При фиксированном $x$ шум независим от $X$, поэтому $\EE_{X,\varepsilon}=\EE_X\EE_\varepsilon$.
+        \begin{align*}
+            \EE_{X,\varepsilon}(f-a+\varepsilon)^2
+            &= \EE_{X,\varepsilon}(f-a)^2
+                + \EE_\varepsilon\varepsilon^2
+                + \underbrace{2\EE_{X,\varepsilon}[(f-a)\varepsilon]}
+                    _{2\EE_X(f-a)\,\EE_\varepsilon\varepsilon=0}\\
+            &= \EE_{X,\varepsilon}(f-a)^2+\sigma^2
+             = \EE_X(f-a)^2+\sigma^2.
+        \end{align*}
+        \item Выделяем смещение и разброс. Добавляем и вычитаем $\EE_X a$.
+        \begin{align*}
+            \EE_X(f-a)^2
+            &= \EE_X(f-\EE_X a+\EE_X a-a)^2\\
+            &= (f-\EE_X a)^2+\EE_X(\EE_X a-a)^2
+                + 2(f-\EE_X a)\underbrace{\EE_X(\EE_X a-a)}_{=0}\\
+            &= (f-\EE_X a)^2+\operatorname{Var}_X a.
+        \end{align*}
+    \end{enumerate}
+    \begin{align*}
+        Q(a) &= \EE_x\EE_{X,\varepsilon}\bigl(f(x)+\varepsilon-a(x,X)\bigr)^2\\
+             &= \underbrace{\EE_x\bigl(f(x)-\EE_X a(x,X)\bigr)^2}_{\mathrm{Bias}^2}
+              + \underbrace{\EE_x\operatorname{Var}_X a(x,X)}_{\mathrm{Variance}}
+              + \underbrace{\sigma^2}_{\mathrm{Noise}}.
+    \end{align*}
+
+    \begin{itemize}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item Смещение --- отклонение среднего прогноза от $f(x)$.
+        \item Разброс --- изменчивость прогноза при смене обучающей выборки.
+        \item Простая модель $\to$ большое смещение, риск недообучения.
+        \item Сложная модель $\to$ малое смещение, возможен большой разброс и переобучение.
+        \item Бэггинг --- усредняем прогнозы моделей с бутстрэп-выборок $\to$ ниже разброс.
+        \item Бустинг --- модели по очереди исправляют ошибки ансамбля $\to$ ниже смещение.
+    \end{itemize}
+
+    \section{Билет №2}
+
+    \subsection*{Линейная классификация и функции потерь}
+
+    В бинарной классификации $y_i\in\{-1,1\}$. Класс определяем по знаку $f(x)$.
+    \[
+        f(x)=w_0+w_1x_1+\ldots+w_dx_d,\qquad
+        a(x)=
+        \begin{cases}
+            1, & f(x)>0,\\
+            -1, & f(x)\le 0.
+        \end{cases}
+    \]
+
+    \begin{Def}
+        Отступ объекта --- $M_i=y_i f(x_i)$. При обучении минимизируем суммарную потерю
+        $\sum_{i=1}^{n} L(M_i(w))$.
+    \end{Def}
+
+    \begin{itemize}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item SVM (hinge loss) --- $L(M)=\max(0,1-M)$.
+        \item Логистическая регрессия --- $L(M)=\log(1+e^{-M})$.
+        \item Adaline (квадратичная потеря) --- $L(M)=(1-M)^2$.
+    \end{itemize}
+
+    \subsection*{Градиентный спуск}
+
+    Для $F(w)=\sum_{i=1}^{n}L(y_i,f(x_i;w))$ шаг градиентного спуска имеет вид
+    \[
+        w_{k+1}=w_k-\gamma_k\nabla F(w_k),
+    \]
+    где $\gamma_k$ --- шаг обучения.
+
+    \begin{Def}
+        В стохастическом градиентном спуске (SGD) вместо полного градиента берём градиент потери на случайном объекте или средний градиент случайного мини-батча.
+    \end{Def}
+
+    \subsection*{Логистическая регрессия и SVM}
+
+    \textbf{Логистическая регрессия.} Для $y_i\in\{0,1\}$ модель предсказывает вероятность класса $1$.
+    \[
+        p_i=\sigma(w^\top x_i+b),\qquad \sigma(z)=\frac{1}{1+e^{-z}}.
+    \]
+    Минимизируем log loss с $L_2$-штрафом.
+    \[
+        \frac{1}{n}\sum_{i=1}^{n}
+        \bigl(-y_i\log p_i-(1-y_i)\log(1-p_i)\bigr)
+        +\frac{\lambda}{2}\lVert w\rVert_2^2
+        \longrightarrow\min_{w,b}.
+    \]
+    В шаге SGD по $w$ на объекте $(x,y)$ используем градиент $(p-y)x+\lambda w$.
+
+    \textbf{Метод опорных векторов (SVM).} Максимизируем ширину разделяющей полосы.
+    Если выборка линейно разделима, минимизируем $\frac12\lVert w\rVert_2^2$
+    при $M_i=y_i(w^\top x_i+b)\ge 1$.
+    Для неразделимой выборки допускаем нарушения $\xi_i$.
+    \[
+        \begin{cases}
+            M_i\ge 1-\xi_i,\qquad \xi_i\ge 0,\qquad i=1,\ldots,n,\\[2pt]
+            \displaystyle\frac12\lVert w\rVert_2^2+C\sum_{i=1}^{n}\xi_i
+                \longrightarrow\min_{w,b,\xi}.
+        \end{cases}
+    \]
+    Подстановка $\xi_i=\max(0,1-M_i)$ даёт безусловную задачу
+    \[
+        \frac12\lVert w\rVert_2^2+C\sum_{i=1}^{n}\max(0,1-M_i)
+        \longrightarrow\min_{w,b}.
+    \]
+
+    \subsection*{Линейная и гребневая регрессия}
+    \label{sec:ridge-regression}
+
+    \begin{Def}
+        В линейной регрессии прогноз $\hat y=f(x)=w_0+w_1x_1+\ldots+w_dx_d$.
+        Минимизируем сумму квадратов ошибок $Q(w)=\sum_{i=1}^{n}(y_i-f(x_i))^2$.
+    \end{Def}
+
+    В матричных формулах центрируем признаки и ответы. После решения восстанавливаем свободный член $w_0=\bar y-w^\top\bar x$ по средним исходных данных.
+
+    \textbf{Аналитическое решение линейной регрессии.}
+    \begin{align*}
+        Q(w) &= \lVert y-Xw\rVert_2^2
+              = y^\top y-2y^\top Xw+w^\top X^\top Xw,\\
+        \nabla Q(w) &= -2X^\top y+2X^\top Xw=0,\\
+        X^\top Xw &= X^\top y,\qquad
+        w=(X^\top X)^{-1}X^\top y.
+    \end{align*}
+    Формула с обратной матрицей применима, если $X^\top X$ обратима.
+
+    \textbf{Гребневая регрессия (Ridge).} Добавляем к $Q(w)$ штраф $\lambda\lVert w\rVert_2^2$, $\lambda>0$.
+    \begin{align*}
+        \nabla Q_\lambda(w) &= -2X^\top y+2X^\top Xw+2\lambda w=0,\\
+        (X^\top X+\lambda I)w &= X^\top y,\qquad
+        w=(X^\top X+\lambda I)^{-1}X^\top y.
+    \end{align*}
+
+    \subsection*{Регуляризация и LASSO}
+
+    \begin{Def}
+        Регуляризация --- ограничиваем норму весов или добавляем штраф к функции потерь. Коэффициент $\lambda$ задаёт силу штрафа.
+    \end{Def}
+
+    \begin{itemize}
+        \item $L_2$ (Ridge) --- ограничение $\sum_{j=1}^{d}w_j^2\le\tau$.
+        Уменьшает модули весов и повышает устойчивость к мультиколлинеарности. Веса обычно остаются ненулевыми.
+        \item $L_1$ (LASSO) --- ограничение $\sum_{j=1}^{d}|w_j|\le\tau$.
+        Часть весов может обратиться в ноль, поэтому LASSO отбирает признаки.
+    \end{itemize}
+
+    \newpage
+    \section{Билет №3}
+
+    \subsection*{Метод опорных векторов и разделяющая полоса}
+
+    \begin{Def}
+        Метод опорных векторов (SVM) строит разделяющую гиперплоскость
+        $f(x)=(w,x)+b=0$. Класс определяем по знаку $f(x)$ при $y_i\in\{-1,1\}$.
+    \end{Def}
+
+    Границы полосы задаём уравнениями $f(x)=1$ и $f(x)=-1$. Расстояние между ними
+    равно $\frac{|1-(-1)|}{\lVert w\rVert_2}=\frac{2}{\lVert w\rVert_2}$.
+    Поэтому максимизация ширины полосы сводится к минимизации $\frac12\lVert w\rVert_2^2$.
+
+    \begin{center}
+        \includegraphics[width=0.32\linewidth]{kol-assets/figures/03-margin.png}\\
+        Разделяющая полоса
+    \end{center}
+
+    Обозначим отступ через $M_i=y_i((w,x_i)+b)$. Для линейно разделимой выборки
+    требуем $M_i\ge 1$. Для неразделимой выборки вводим $\xi_i$,
+    которые допускают нарушение этого ограничения.
+    \[
+        \begin{cases}
+            M_i\ge 1-\xi_i,\qquad \xi_i\ge 0,\qquad i=1,\ldots,n,\\[2pt]
+            \displaystyle\frac12\lVert w\rVert_2^2+C\sum_{i=1}^{n}\xi_i
+                \longrightarrow\min_{w,b,\xi}.
+        \end{cases}
+    \]
+    Коэффициент $C>0$ задаёт штраф за нарушения отступа.
+
+    \subsection*{Сведение к безусловной задаче}
+
+    Из ограничений следует $\xi_i\ge\max(0,1-M_i)$. При фиксированных $w,b$
+    целевая функция растёт с $\xi_i$, поэтому берём $\xi_i=\max(0,1-M_i)$.
+    \[
+        \frac12\lVert w\rVert_2^2+C\sum_{i=1}^{n}\underbrace{\max(0,1-M_i)}_{(1-M_i)_+}
+        \longrightarrow\min_{w,b}.
+    \]
+    Получаем кусочно-линейную потерю (hinge loss) и $L_2$-регуляризацию.
+
+    \newpage
+    \subsection*{Двойственная задача и опорные векторы}
+
+    Введём множители Лагранжа $\lambda_i\ge 0$ для $M_i\ge 1-\xi_i$
+    и $\eta_i\ge 0$ для $\xi_i\ge 0$.
+    \[
+        \mathcal L(w,b,\xi,\lambda,\eta)=
+        \frac12\lVert w\rVert_2^2+C\sum_{i=1}^{n}\xi_i
+        -\sum_{i=1}^{n}\lambda_i(M_i-1+\xi_i)-\sum_{i=1}^{n}\eta_i\xi_i.
+    \]
+    Из условий стационарности Куна--Таккера получаем
+    \begin{align*}
+        \frac{\partial\mathcal L}{\partial w}
+        &=w-\sum_{i=1}^{n}\lambda_i y_i x_i=0
+        &&\Longrightarrow\quad w=\sum_{i=1}^{n}\lambda_i y_i x_i,\\
+        \frac{\partial\mathcal L}{\partial b}
+        &=-\sum_{i=1}^{n}\lambda_i y_i=0
+        &&\Longrightarrow\quad \sum_{i=1}^{n}\lambda_i y_i=0,\\
+        \frac{\partial\mathcal L}{\partial \xi_i}
+        &=C-\lambda_i-\eta_i=0
+        &&\Longrightarrow\quad 0\le\lambda_i\le C.
+    \end{align*}
+    Подставляем условия стационарности в лагранжиан и получаем двойственную задачу
+    \[
+        \max_{\lambda}\left[
+            \sum_{i=1}^{n}\lambda_i
+            -\frac12\sum_{i=1}^{n}\sum_{j=1}^{n}\lambda_i\lambda_jy_iy_j(x_i,x_j)
+        \right],
+        \qquad 0\le\lambda_i\le C,\quad \sum_{i=1}^{n}\lambda_i y_i=0.
+    \]
+
+    \begin{Def}
+        Опорные векторы --- объекты, для которых $\lambda_i>0$. Только они входят в сумму для $w$.
+    \end{Def}
+    Если $0<\lambda_k<C$, то $\eta_k>0$. Из условий дополняющей нежёсткости
+    $\eta_k\xi_k=0$ и $\lambda_k(M_k-1+\xi_k)=0$ получаем $\xi_k=0$ и $M_k=1$.
+    Отсюда
+    \[
+        b=y_k-\sum_{i=1}^{n}\lambda_i y_i(x_i,x_k).
+    \]
+
+    \subsection*{Kernel trick}
+
+    \begin{Def}
+        Ядро $K(x,x')=(\varphi(x),\varphi(x'))$ позволяет вычислять скалярные
+        произведения в новом пространстве признаков напрямую через $K$.
+    \end{Def}
+    В двойственной задаче заменяем $(x_i,x_j)$ на $K(x_i,x_j)$. При нелинейном $\varphi$
+    гиперплоскость может задавать нелинейную границу в исходных признаках.
+    По найденным множителям $\lambda_i$ строим решающее правило
+    \[
+        a(x)=\operatorname{sign}\left(\sum_{i=1}^{n}\lambda_i y_i K(x_i,x)+b\right).
+    \]
+
+    \begin{itemize}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item Линейное --- $K(x,x')=(x,x')$.
+        \item Полиномиальное --- $K(x,x')=(\gamma(x,x')+r)^d$.
+        \item Радиальное (RBF) --- $K(x,x')=\exp(-\gamma\lVert x-x'\rVert_2^2)$.
+    \end{itemize}
+
+    \newpage
+    \section{Билет №4}
+
+    \subsection*{Решающие деревья и критерии разбиения}
+
+    \begin{Def}
+        Решающее дерево делит объекты по условиям $x_j\le t$. Прогноз в листе ---
+        класс большинства или средний таргет для регрессии с MSE.
+    \end{Def}
+
+    В узле $Q$ выбираем признак $j$ и порог $t$ по неоднородности дочерних узлов $L$ и $R$.
+    \[
+        G(j,t)=\frac{|L|}{|Q|}H(L)+\frac{|R|}{|Q|}H(R)\longrightarrow\min_{j,t}.
+    \]
+
+    В классификации $p_k$ --- доля объектов класса $k$ в узле, $K$ --- число классов.
+    \begin{itemize}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item Нечистота Джини --- $H(p)=1-\sum_{k=1}^{K}p_k^2$.
+        \item Энтропия --- $H(p)=-\sum_{k=1}^{K}p_k\log p_k$.
+        \item Ошибка классификации --- $H(p)=1-\max_k p_k$.
+    \end{itemize}
+    В регрессии $H=\frac1n\sum_{i=1}^{n}(y_i-\bar y)^2$, где $\bar y$ --- средний таргет узла из $n$ объектов.
+
+    \subsection*{Ансамбли деревьев}
+
+    \begin{itemize}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item Бэггинг --- обучаем отдельное дерево на каждой из $N$ бутстрэп-выборок.
+        В регрессии усредняем ответы, в классификации голосуем по большинству.
+        \item Случайный лес (Random Forest) --- бэггинг деревьев со случайным
+        подмножеством признаков для выбора разбиения в каждом узле.
+        \item Бустинг --- каждое следующее дерево исправляет ошибки текущего ансамбля.
+    \end{itemize}
+
+    \subsection*{Градиентный бустинг над деревьями (GBDT)}
+
+    Начинаем с константы $F_0$ (среднего таргета для MSE). Повторяем шаги для $m=1,\ldots,M$.
+    \begin{enumerate}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item Считаем псевдоостатки
+        $\displaystyle r_i=-\left.\frac{\partial L(y_i,F(x_i))}{\partial F(x_i)}\right|_{F=F_{m-1}}$,
+        где $L$ --- функция потерь.
+        \item Обучаем дерево $h_m(x)$ предсказывать $r_i$ по $x_i$.
+        \item Подбираем шаг $\gamma_m$ и обновляем прогноз с темпом обучения $\nu$.
+        \begin{align*}
+            \gamma_m &= \operatorname*{arg\,min}_{\gamma}
+                \sum_{i=1}^{n}L\bigl(y_i,F_{m-1}(x_i)+\gamma h_m(x_i)\bigr),\\
+            F_m(x) &= F_{m-1}(x)+\nu\gamma_m h_m(x).
+        \end{align*}
+    \end{enumerate}
+
+    Вывод bias--variance trade-off и его связь с бэггингом и бустингом см. в
+    \hyperref[sec:bias-variance]{билете №1}.
+
+    \newpage
+    \section{Билет №5}
+
+    \subsection*{Офлайн-метрики классификации}
+
+    \begin{Def}
+        Офлайн-качество считаем по предсказаниям на отложенной размеченной выборке.
+    \end{Def}
+
+    $TP$ и $TN$ --- верные положительные и отрицательные ответы, $FP$ и $FN$ ---
+    ложноположительные и ложноотрицательные.
+    \begin{align*}
+        \mathrm{Accuracy} &= \frac{TP+TN}{TP+TN+FP+FN},
+        & \mathrm{Precision} &= \frac{TP}{TP+FP},\\
+        \mathrm{Recall} &= \frac{TP}{TP+FN},
+        & F_1 &= 2\cdot\frac{\mathrm{Precision}\cdot\mathrm{Recall}}
+                              {\mathrm{Precision}+\mathrm{Recall}}.
+    \end{align*}
+
+    \textbf{ROC-AUC.} Сортируем по вероятности положительного класса по убыванию и строим ROC-кривую. По оси $x$ откладываем
+    $\mathrm{FPR}=\frac{FP}{FP+TN}$, по оси $y$ --- $\mathrm{TPR}=\mathrm{Recall}$.
+    ROC-AUC --- площадь под кривой.
+    \begin{center}
+        \includegraphics[width=0.25\linewidth]{kol-assets/figures/20-roc.png}\\
+        Пример ROC-кривой с площадью $5/6$.
+    \end{center}
+
+    \textbf{Log loss.} Для $y_i\in\{0,1\}$ и предсказанной вероятности $p_i$ класса $1$
+    \[
+        \mathrm{LogLoss}=-\frac1n\sum_{i=1}^{n}
+        \bigl[y_i\log p_i+(1-y_i)\log(1-p_i)\bigr].
+    \]
+
+    \subsection*{Офлайн-метрики регрессии}
+
+    $y_i$ --- таргет, $\hat y_i$ --- прогноз.
+    \begin{align*}
+        \mathrm{MSE} &= \frac1n\sum_{i=1}^{n}(y_i-\hat y_i)^2,
+        & \mathrm{MAE} &= \frac1n\sum_{i=1}^{n}|y_i-\hat y_i|,\\
+        \mathrm{MAPE} &= \frac1n\sum_{i=1}^{n}\left|\frac{y_i-\hat y_i}{y_i}\right|,
+        & \mathrm{SMAPE} &= \frac1n\sum_{i=1}^{n}
+            \frac{|y_i-\hat y_i|}{(|y_i|+|\hat y_i|)/2}.
+    \end{align*}
+    MAPE и SMAPE записаны в долях. Для MAPE $y_i\ne 0$, для SMAPE $|y_i|+|\hat y_i|>0$.
+
+    \newpage
+    \subsection*{Онлайн-оценка качества и A/B-тестирование}
+
+    \begin{Def}
+        A/B-тест --- случайно делим пользователей на группы, показываем вариант A
+        первой группе и вариант B второй. Сравниваем заранее выбранную метрику.
+    \end{Def}
+
+    \begin{itemize}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item $H_0$ --- значения метрики в генеральных совокупностях равны.
+        Для двусторонней проверки $H_1$ --- значения различаются.
+        \item $p_{\mathrm{val}}$ ($p$-value) --- вероятность при верной $H_0$ получить наблюдаемое
+        или более экстремальное значение статистики.
+        \item При $p_{\mathrm{val}}\le\alpha$ отвергаем $H_0$. Уровень значимости $\alpha$
+        задаём до теста.
+    \end{itemize}
+
+    \subsection*{Z-тест и t-тест}
+
+    \textbf{Z-тест для долей.} Применяем для конверсии при достаточном числе
+    успехов и неуспехов в каждой независимой группе. Проверяем $H_0\colon p_A=p_B$.
+    Пусть $n_A,n_B$ --- размеры групп, $\hat p_A,\hat p_B$ --- наблюдаемые доли.
+    \[
+        Z=\frac{\hat p_B-\hat p_A}
+        {\sqrt{\hat p(1-\hat p)\bigl(1/n_A+1/n_B\bigr)}},
+        \qquad
+        \hat p=\frac{n_A\hat p_A+n_B\hat p_B}{n_A+n_B}.
+    \]
+    Для сравнения одной доли $\hat p$ с заданным $p_0$ используем
+    $Z=\frac{\hat p-p_0}{\sqrt{p_0(1-p_0)/n}}$. При $H_0$ обе статистики
+    приближённо распределены как $\mathcal N(0,1)$.
+    \begin{center}
+        \includegraphics[width=0.43\linewidth]{kol-assets/figures/13-normal.png}\\
+        Нулевое распределение Z-статистики
+    \end{center}
+
+    \textbf{t-тест для средних.} Применяем для сравнения средних числовой метрики
+    в независимых группах при неизвестных дисперсиях. Например, сравниваем выручку на пользователя.
+    В t-тесте Уэлча проверяем $H_0\colon\mu_A=\mu_B$ по статистике
+    \[
+        t=\frac{\bar X_B-\bar X_A}{\sqrt{s_A^2/n_A+s_B^2/n_B}},
+    \]
+    где $\bar X_A,\bar X_B$ --- выборочные средние, $s_A^2,s_B^2$ --- выборочные дисперсии.
+    Тест Уэлча допускает разные дисперсии. При $H_0$ используем распределение Стьюдента
+    с приближённым числом степеней свободы. Для малых выборок предполагаем близость
+    распределений к нормальным, для больших опираемся на нормальное приближение средних.
+
+    \newpage
+    \section{Билет №6}
+    \label{sec:reinforcement-learning}
+
+    \subsection*{Обучение с подкреплением (Reinforcement Learning)}
+
+    \begin{Def}
+        В состоянии $s_t$ агент по стратегии $\pi$ выбирает действие $a_t$.
+        Среда выдаёт награду $r_t$ и новое состояние $s_{t+1}$.
+    \end{Def}
+
+    Цель --- найти стратегию, максимизирующую ожидаемую дисконтированную награду.
+    \[
+        \EE_\pi\left[\sum_{t=0}^{\infty}\gamma^t r_t\right]
+        \longrightarrow\max_{\pi}.
+    \]
+
+    \begin{center}
+        \includegraphics[width=0.44\linewidth]{kol-assets/figures/06-agent-environment.png}\\
+        Цикл взаимодействия агента со средой.
+    \end{center}
+
+    \subsection*{Марковский процесс принятия решений (MDP)}
+
+    \begin{Def}
+        MDP --- модель среды $(S,A,\{P_{sa}\},\gamma,R)$.
+    \end{Def}
+
+    \begin{itemize}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item $S$ --- множество состояний.
+        \item $A$ --- множество действий.
+        \item $P_{sa}(s')$ --- вероятность перехода в $s'$ из $s$ при действии $a$.
+        \item $R$ --- функция награды.
+        \item $\gamma\in[0,1)$ --- коэффициент дисконтирования.
+    \end{itemize}
+
+    \textbf{Марковское свойство.} Распределение следующего состояния зависит
+    только от текущего состояния $s$ и действия $a$.
+    Дальше считаем $S,A$ конечными, награды ограниченными, а среду стационарной.
+
+    \newpage
+    \subsection*{$V$-функция и уравнение Беллмана}
+
+    Обозначим $G_t=\sum_{k=0}^{\infty}\gamma^k r_{t+k}$ --- суммарную дисконтированную
+    награду с шага $t$. Тогда $G_t=r_t+\gamma G_{t+1}$.
+
+    \begin{Def}
+        $V^\pi(s)=\EE_\pi[G_t\mid s_t=s]$ --- ожидаемая награда $G_t$ при старте из $s$
+        и действиях по стратегии $\pi$.
+    \end{Def}
+
+    Пусть $\pi(a\mid s)$ --- вероятность выбора $a$ в $s$, а
+    $R(s,a)=\EE[r_t\mid s_t=s,a_t=a]$ --- средняя награда за первый шаг.
+
+    \textbf{Вывод уравнения Беллмана.}
+    \begin{align*}
+        V^\pi(s)
+        &= \EE_\pi[G_t\mid s_t=s] \\
+        &= \EE_\pi[r_t+\gamma G_{t+1}\mid s_t=s] \\
+        &= \sum_{a\in A}\pi(a\mid s)\left[R(s,a)+\gamma\sum_{s'\in S}P_{sa}(s')
+            \EE_\pi[G_{t+1}\mid s_{t+1}=s']\right] \\
+        &= \sum_{a\in A}\pi(a\mid s)
+            \left[R(s,a)+\gamma\sum_{s'\in S}P_{sa}(s')V^\pi(s')\right].
+    \end{align*}
+
+    \textbf{Уравнение оптимальности.}
+    \begin{align*}
+        V^*(s) &= \max_\pi V^\pi(s) \\
+        &= \max_{a\in A}\left[R(s,a)+\gamma\sum_{s'\in S}P_{sa}(s')V^*(s')\right].
+    \end{align*}
+
+    \subsection*{$Q$-функция и уравнение Беллмана}
+
+    \begin{Def}
+        $Q^\pi(s,a)=\EE_\pi[G_t\mid s_t=s,a_t=a]$ --- ожидаемая награда $G_t$,
+        если в $s$ сначала сделать $a$, а дальше действовать по $\pi$.
+    \end{Def}
+
+    \textbf{Вывод уравнения Беллмана.}
+    \begin{align*}
+        Q^\pi(s,a)
+        &= \EE_\pi[G_t\mid s_t=s,a_t=a] \\
+        &= \EE_\pi[r_t+\gamma G_{t+1}\mid s_t=s,a_t=a] \\
+        &= \EE_\pi\bigl[r_t+\gamma\EE_\pi[G_{t+1}\mid s_{t+1},a_{t+1}]
+            \mid s_t=s,a_t=a\bigr] \\
+        &= \EE_\pi\bigl[r_t+\gamma Q^\pi(s_{t+1},a_{t+1})\mid s_t=s,a_t=a\bigr].
+    \end{align*}
+
+    \textbf{Уравнение оптимальности.}
+    \begin{align*}
+        Q^*(s,a) &= \max_\pi Q^\pi(s,a) \\
+        &= \EE\bigl[r_t+\gamma V^*(s_{t+1})\mid s_t=s,a_t=a\bigr] \\
+        &= \EE\left[r_t+\gamma\max_{a'\in A}Q^*(s_{t+1},a')\mid s_t=s,a_t=a\right].
+    \end{align*}
+
+    \textbf{Связь $V$ и $Q$.}
+    $V^\pi(s)=\sum_{a\in A}\pi(a\mid s)Q^\pi(s,a)$,
+    \quad $V^*(s)=\max_{a\in A}Q^*(s,a)$.
+
+    \newpage
+    \subsection*{Policy Gradient Theorem}
+
+    \begin{Def}
+        $\pi_\theta(a\mid s)$ --- вероятность выбрать
+        действие $a$ в состоянии $s$. Стохастическая стратегия $\pi=\pi_\theta$
+        задаёт распределение по действиям для каждого $s$. Вектор $\theta$ --- её обучаемые параметры.
+    \end{Def}
+
+    \begin{Def}
+        Траектория $\tau=(s_0,a_0,\ldots,s_{T-1},a_{T-1},s_T)$ --- последовательность
+        состояний и действий за $T$ шагов, включая конечное состояние $s_T$.
+    \end{Def}
+
+    Пусть $S,A$ конечны, $0<\gamma<1$, а $\pi_\theta>0$ дифференцируема. В этом выводе награда
+    ограничена и детерминирована, поэтому $R_t=R(s_t,a_t)=r_t$.
+    При начальном распределении $\mu$ вероятность траектории равна
+    \[
+        P_\theta(\tau)=\mu(s_0)\prod_{t=0}^{T-1}\pi_\theta(a_t\mid s_t)P_{s_t a_t}(s_{t+1}).
+    \]
+
+    Цель $\eta(\theta)$ --- ожидаемая дисконтированная награда, или средняя ценность старта.
+    \[
+        \eta(\theta)=\EE_{\tau\sim P_\theta}\left[\sum_{t=0}^{T-1}\gamma^t R_t\right]
+        =\EE_{s_0\sim\mu}[V^{\pi_\theta}(s_0)].
+    \]
+
+    Обозначим $f(\tau)=\sum_{t=0}^{T-1}\gamma^tR_t$. При фиксированной $\tau$ награда
+    $f(\tau)$ от $\theta$ не зависит. На конечном горизонте интеграл означает конечную сумму,
+    поэтому градиент можно внести под знак интеграла.
+    \begin{align*}
+        \nabla_\theta\EE_{\tau\sim P_\theta}[f(\tau)]
+        &=\nabla_\theta\int P_\theta(\tau)f(\tau)\,d\tau
+        =\int\nabla_\theta\bigl(P_\theta(\tau)f(\tau)\bigr)\,d\tau \\
+        &=\int\bigl(\nabla_\theta P_\theta(\tau)\bigr)f(\tau)\,d\tau.
+    \end{align*}
+    На траекториях с $P_\theta(\tau)>0$ используем логарифмическую производную.
+    \[
+        \nabla_\theta\log P_\theta(\tau)=\frac{\nabla_\theta P_\theta(\tau)}{P_\theta(\tau)} \Rightarrow
+        \nabla_\theta P_\theta(\tau)=P_\theta(\tau)\nabla_\theta\log P_\theta(\tau).
+    \]
+    \begin{align*}
+        \nabla_\theta\EE_{\tau\sim P_\theta}[f(\tau)]
+        &=\int P_\theta(\tau)\bigl(\nabla_\theta\log P_\theta(\tau)\bigr)f(\tau)\,d\tau \\
+        &=\EE_{\tau\sim P_\theta}\bigl[(\nabla_\theta\log P_\theta(\tau))f(\tau)\bigr].
+    \end{align*}
+    Полученное матожидание оцениваем средним по $n$ независимым траекториям
+    $\tau^{(i)}\sim P_\theta$.
+    \[
+        \nabla_\theta\EE_{\tau\sim P_\theta}[f(\tau)]\approx\frac{1}{n}\sum_{i=1}^{n}
+        \bigl(\nabla_\theta\log P_\theta(\tau^{(i)})\bigr)f(\tau^{(i)}).
+    \]
+    В $P_\theta(\tau)$ от $\theta$ зависит только стратегия. Поэтому
+    \[
+        \nabla_\theta\log P_\theta(\tau)=\sum_{t=0}^{T-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t).
+    \]
+    Подставляем этот градиент и полный возврат $f(\tau)$.
+    \[
+        \nabla_\theta\eta(\theta)=\EE_{\tau\sim P_\theta}\left[
+            \left(\sum_{t=0}^{T-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t)\right)
+            \cdot\left(\sum_{t=0}^{T-1}\gamma^t R(s_t,a_t)\right)\right].
+    \]
+
+    \newpage
+
+    \begin{theorem}
+        Градиент цели имеет четыре формы. Здесь
+        $\EE_\tau=\EE_{\tau\sim P_\theta}$, $G_t=\sum_{k=t}^{T-1}\gamma^{k-t}R_k$,
+        а $d^\pi$ --- дисконтированное распределение состояний.
+        \begin{enumerate}
+            \renewcommand{\labelenumi}{(\theenumi)}
+            \setlength{\itemsep}{0pt}
+            \setlength{\parsep}{0pt}
+            \item $\displaystyle \nabla_\theta\eta(\theta)=\EE_\tau\left[
+                \left(\sum_{t=0}^{T-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t)\right)
+                \cdot\left(\sum_{t=0}^{T-1}\gamma^t R_t\right)\right]$.
+            \item $\displaystyle \nabla_\theta\eta(\theta)=\EE_\tau\left[
+                \sum_{t=0}^{T-1}\gamma^t\nabla_\theta\log\pi_\theta(a_t\mid s_t)G_t\right]$.
+            \item $\displaystyle \nabla_\theta\eta(\theta)=\EE_\tau\left[
+                \sum_{t=0}^{T-1}\gamma^t\nabla_\theta\log\pi_\theta(a_t\mid s_t)Q^\pi(s_t,a_t)\right]$.
+            \item $\displaystyle \nabla_\theta\eta(\theta)\propto
+                \EE_{s\sim d^\pi,\;a\sim\pi_\theta(\cdot\mid s)}
+                [\nabla_\theta\log\pi_\theta(a\mid s)Q^\pi(s,a)]$.
+        \end{enumerate}
+    \end{theorem}
+
+    \begin{proof}[Доказательство формулы (2)]
+        История $H_t=(s_0,a_0,R_0,\ldots,s_{t-1},a_{t-1},R_{t-1},s_t)$.\\
+        Пусть $g_t=\nabla_\theta\log\pi_\theta(a_t\mid s_t)$ и
+        $B_t=\sum_{k=0}^{t-1}\gamma^kR_k$. В разложении $G_0=B_t+\gamma^tG_t$ слагаемое $B_t$
+        определяется историей $H_t$, поэтому $\EE_\tau[g_tB_t]=0$
+        (см. \hyperref[sec:baseline-invariance]{тождество для бейзлайна}).
+        \begin{align*}
+            \nabla_\theta\eta(\theta)
+            &=\EE_\tau\Bigl[\Bigl(\sum\nolimits_{t=0}^{T-1}g_t\Bigr)
+                \Bigl(\sum\nolimits_{k=0}^{T-1}\gamma^kR_k\Bigr)\Bigr]
+            =\EE_\tau\Bigl[\sum\nolimits_{t=0}^{T-1}g_tG_0\Bigr] \\
+            &=\EE_\tau\Bigl[\sum\nolimits_{t=0}^{T-1}g_t(B_t+\gamma^tG_t)\Bigr]
+            =\EE_\tau\Bigl[\sum\nolimits_{t=0}^{T-1}\gamma^t g_tG_t\Bigr]. \qedhere
+        \end{align*}
+    \end{proof}
+
+    \begin{proof}[Доказательство формулы (3)]
+        По формуле полного матожидания $\EE[X]=\EE[\EE[X\mid Y]]$ вносим под сумму
+        условное матожидание с $Y=(s_t,a_t)$.
+        \begin{align*}
+            \nabla_\theta\eta(\theta)
+            &=\EE_\tau\Bigl[\sum\nolimits_{t=0}^{T-1}\gamma^t g_tG_t\Bigr]
+            =\EE_\tau\Bigl[\sum\nolimits_{t=0}^{T-1}\EE_\pi[\gamma^t g_tG_t\mid s_t,a_t]\Bigr] \\
+            &=\EE_\tau\Bigl[\sum\nolimits_{t=0}^{T-1}\gamma^t g_t\EE_\pi[G_t\mid s_t,a_t]\Bigr]
+            =\EE_\tau\Bigl[\sum\nolimits_{t=0}^{T-1}\gamma^t g_tQ^\pi(s_t,a_t)\Bigr]. \qedhere
+        \end{align*}
+    \end{proof}
+
+    \begin{proof}[Доказательство формулы (4)]
+        Продлеваем эпизод поглощающим состоянием с нулевой наградой. На шаге $t$
+        вероятность пары равна $P_\pi(s_t=s,a_t=a)=P_\pi(s_t=s)\pi_\theta(a\mid s)$.
+        \begin{gather*}
+            d^\pi(s)=(1-\gamma)\sum\nolimits_{t=0}^{\infty}\gamma^t P_\pi(s_t=s),\qquad
+            h(s,a)=\nabla_\theta\log\pi_\theta(a\mid s)\,Q^\pi(s,a), \\
+            \begin{aligned}[b]
+                \nabla_\theta\eta(\theta)
+                &=\EE_\tau\Bigl[\sum\nolimits_{t=0}^{T-1}\gamma^t g_tQ^\pi(s_t,a_t)\Bigr]
+                =\sum\nolimits_{t=0}^{\infty}\gamma^t\EE_\tau[h(s_t,a_t)] \\
+                &=\sum\nolimits_{t=0}^{\infty}\gamma^t\sum\nolimits_s\sum\nolimits_a
+                    P_\pi(s_t=s)\pi_\theta(a\mid s)h(s,a) \\
+                &=\frac{1}{1-\gamma}\sum\nolimits_s d^\pi(s)\sum\nolimits_a\pi_\theta(a\mid s)h(s,a)
+                =\frac{1}{1-\gamma}\EE_{s\sim d^\pi,\;a\sim\pi_\theta(\cdot\mid s)}[h(s,a)].
+            \end{aligned}
+        \end{gather*}
+        Так как $\sum_s d^\pi(s)=(1-\gamma)\sum_{t=0}^\infty\gamma^t=1$, выбираем $s$ по $d^\pi$,
+        затем $a$ по $\pi_\theta(\cdot\mid s)$. Вес $d^\pi(s)\pi_\theta(a\mid s)$ --- вероятность пары $(s,a)$.
+    \end{proof}
+
+    \newpage
+    \subsection*{Алгоритм REINFORCE из (2)}
+
+    \begin{enumerate}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item Собираем $N$ эпизодов по $\pi_\theta$ до терминального состояния, записывая $(s_t,a_t,r_t)$.
+        \item Считаем возвраты $G_t=r_t+\gamma G_{t+1}$ в обратном порядке от $G_T=0$.
+        \item Оцениваем градиент по батчу из $N$ эпизодов.
+        \[
+            \widehat g=\tfrac{1}{N}\sum\nolimits_{i=1}^{N}\sum\nolimits_{t=0}^{T_i-1}
+                \gamma^t\nabla_\theta\log\pi_\theta(a_t^{(i)}\mid s_t^{(i)})G_t^{(i)}.
+        \]
+        \item Делаем шаг подъёма $\theta\gets\theta+\alpha\widehat g$ при $\alpha>0$ и повторяем.
+    \end{enumerate}
+
+    \subsection*{Baseline-инвариантность}
+    \label{sec:baseline-invariance}
+
+    \begin{prop}
+        Для бейзлайна $b_t=b(H_t)$ выполнено $\EE_\tau[g_tb_t]=0$.
+        Поэтому в форме (2) можно вычесть $b_t$ из $G_t$, сохранив среднее оценки градиента.
+        Удачный бейзлайн снижает её дисперсию.
+        \[
+            \nabla_\theta\eta(\theta)=\EE_\tau\Bigl[
+                \sum\nolimits_{t=0}^{T-1}\gamma^t g_t\bigl(G_t-b_t\bigr)\Bigr].
+        \]
+    \end{prop}
+    \begin{proof}
+        При заданной $H_t$ состояние $s_t$ уже известно, а действие $a_t$ выбирается по
+        $\pi_\theta(\cdot\mid s_t)$. Используем $p\nabla_\theta\log p=\nabla_\theta p$ и нормировку
+        вероятностей действий.
+        \begin{align*}
+            \EE_\tau[g_t\mid H_t]
+            &=\sum\nolimits_a\pi_\theta(a\mid s_t)\nabla_\theta\log\pi_\theta(a\mid s_t) \\
+            &=\sum\nolimits_a\nabla_\theta\pi_\theta(a\mid s_t)
+            =\nabla_\theta\sum\nolimits_a\pi_\theta(a\mid s_t)=\nabla_\theta 1=0.
+        \end{align*}
+        По формуле полного матожидания выносим $b_t$, известный при заданной $H_t$.
+        \begin{align*}
+            \EE_\tau[g_tb_t]
+            &=\EE_\tau\bigl[\EE_\tau[g_tb_t\mid H_t]\bigr]
+            =\EE_\tau\bigl[b_t\EE_\tau[g_t\mid H_t]\bigr]=0, \\
+            \nabla_\theta\eta(\theta)
+            &\overset{(2)}{=}\EE_\tau\Bigl[\sum\nolimits_{t=0}^{T-1}\gamma^t g_tG_t\Bigr] \\
+            &=\EE_\tau\Bigl[\sum\nolimits_{t=0}^{T-1}\gamma^t g_tG_t\Bigr]
+            -\underbrace{\EE_\tau\Bigl[\sum\nolimits_{t=0}^{T-1}\gamma^t g_tb_t\Bigr]}_{=0}
+            =\EE_\tau\Bigl[\sum\nolimits_{t=0}^{T-1}\gamma^t g_t(G_t-b_t)\Bigr]. \qedhere
+        \end{align*}
+    \end{proof}
+
+    \subsection*{Actor--Critic}
+
+    Возвраты $G_t$ дают шумную оценку policy gradient. Чтобы снизить её дисперсию, берём
+    бейзлайн $b_t=V^\pi(s_t)$. Вес действия в градиенте --- advantage $A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s)$.
+
+    Обе модели получают на вход состояние $s_t$.
+    \begin{itemize}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item \textbf{Actor} выдаёт распределение $\pi_\theta(\cdot\mid s_t)$, из которого сэмплируем
+        $a_t$. Для дискретных действий вероятности часто получают через softmax.
+        \item \textbf{Critic} выдаёт скаляр $V_\phi(s_t)\approx V^\pi(s_t)$ --- прогноз
+        ожидаемого дисконтированного возврата при текущей стратегии.
+    \end{itemize}
+    Часто у сети общий энкодер состояния и две выходные головы. Градиенты от обеих голов
+    обновляют параметры энкодера.
+
+    \newpage
+    \subsubsection*{Обновления Actor--Critic и три варианта таргета $y_t$}
+
+    Оценка advantage равна $\widehat A_t=y_t-V_\phi(s_t)$, где $y_t$ --- таргет критика.
+    Актёр делает шаг подъёма с фиксированной $\widehat A_t$, критик минимизирует ошибку
+    при фиксированном $y_t$. Средние по эпизодам и шагам батча обозначим $\widehat{\EE}_\tau$ и $\widehat{\EE}_t$.
+    \[
+        \theta\gets\theta+\alpha\widehat{\EE}_\tau\Bigl[
+            \sum\nolimits_{t=0}^{T-1}\gamma^t g_t\widehat A_t\Bigr],\qquad
+        L_{\mathrm{critic}}(\phi)=\widehat{\EE}_t[(V_\phi(s_t)-y_t)^2]\longrightarrow\min_\phi.
+    \]
+
+    В терминальном состоянии берём $V_\phi(s_T)=0$.
+    \begin{enumerate}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item \textbf{Монте-Карло (MC).} Берём полный возврат до конца эпизода.
+        Оценка градиента несмещённая и обычно имеет высокую дисперсию.
+        \[
+            y_t=G_t,\qquad \widehat A_t=G_t-V_\phi(s_t).
+        \]
+        \item \textbf{TD(0).} Берём одну награду и прогноз из следующего состояния.
+        Дисперсия обычно ниже, а ошибка критика может смещать оценку градиента.
+        \[
+            y_t=r_t+\gamma V_\phi(s_{t+1}),\qquad
+            \widehat A_t=r_t+\gamma V_\phi(s_{t+1})-V_\phi(s_t).
+        \]
+        \item \textbf{TD($n$).} Берём $m_t=\min(n,T-t)$ наград и прогноз из $s_{t+m_t}$.
+        При $n=1$ получаем TD(0), при $m_t=T-t$ --- Монте-Карло.
+        \[
+            y_t=\sum_{k=0}^{m_t-1}\gamma^k r_{t+k}+\gamma^{m_t}V_\phi(s_{t+m_t}),\qquad
+            \widehat A_t=y_t-V_\phi(s_t).
+        \]
+    \end{enumerate}
+
+    \subsection*{TRPO}
+
+    Батч собираем по старой стратегии $\pi_{\mathrm{old}}$ и оцениваем для неё $\widehat A_t$.
+    Отношение вероятностей $\rho_t(\theta)$ перевзвешивает действия батча под новую стратегию.
+    \[
+        \rho_t(\theta)=\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\mathrm{old}}(a_t\mid s_t)},\qquad
+        L(\theta)=\widehat{\EE}_t[\rho_t(\theta)\widehat A_t].
+    \]
+    TRPO (Trust Region Policy Optimization) максимизирует $L(\theta)$ в доверительной области.
+    Среднее KL по состояниям батча ограничивает изменение стратегии за шаг.
+    \[
+        \max_\theta L(\theta)\quad\text{при}\quad
+        \widehat{\EE}_t\Bigl[D_{\mathrm{KL}}\bigl(\pi_{\mathrm{old}}(\cdot\mid s_t)
+            \,\|\,\pi_\theta(\cdot\mid s_t)\bigr)\Bigr]\le\delta.
+    \]
+    Для вычисления шага приближаем цель линейно, KL квадратично и проверяем ограничение линейным поиском.
+
+    \subsection*{PPO-penalty и PPO-clip}
+
+    PPO (Proximal Policy Optimization) вычислительно проще TRPO. Штраф или клиппинг сдерживают шаг прямо в функции цели,
+    которую можно оптимизировать обычными шагами градиентного подъёма по мини-батчам.
+    На несколько эпох по одному батчу фиксируем $\pi_{\mathrm{old}}$ и $\widehat A_t$.
+
+    \textbf{PPO-penalty.} Максимизируем цель со штрафом за KL-расхождение стратегий.
+    \[
+        L_{\mathrm{penalty}}(\theta)=\widehat{\EE}_t\Bigl[\rho_t(\theta)\widehat A_t
+            -\beta D_{\mathrm{KL}}\bigl(\pi_{\mathrm{old}}(\cdot\mid s_t)\,\|\,\pi_\theta(\cdot\mid s_t)\bigr)\Bigr].
+    \]
+    При целевом KL $\delta$ удваиваем $\beta$, если средний KL больше $1.5\delta$, и делим $\beta$ пополам,
+    если он меньше $\delta/1.5$.
+
+    \textbf{PPO-clip.} Максимизируем цель, где $\operatorname{clip}(x,l,u)$ обрезает $x$ до $[l,u]$.
+    \[
+        L_{\mathrm{clip}}(\theta)=\widehat{\EE}_t\Bigl[\min\bigl(\rho_t(\theta)\widehat A_t,
+            \operatorname{clip}(\rho_t(\theta),1-\varepsilon,1+\varepsilon)\widehat A_t\bigr)\Bigr].
+    \]
+    При $\widehat A_t>0$ выигрыш от роста вероятности насыщается на $\rho_t=1+\varepsilon$.
+    При $\widehat A_t<0$ выигрыш от снижения вероятности насыщается на $\rho_t=1-\varepsilon$.
+
+    \newpage
+    \section{Билет №7}
+
+    \subsection*{Модель нейрона и нелинейности}
+
+    \begin{Def}
+        Нейрон применяет нелинейность $f$ к взвешенной сумме входов со свободным членом.
+        Выход одного слоя подаём на вход следующего.
+    \end{Def}
+    \begin{center}
+        \begin{tabular}{@{}c@{\qquad}c@{}}
+            \raisebox{-0.5\height}{\includegraphics[width=0.35\linewidth]{kol-assets/figures/09-neuron.png}}
+            & $\begin{gathered}
+                y=f\!\left(\sum_{i=1}^{n}w_ix_i+b\right),\\
+                h_t=f(Wh_{t-1}+b).
+            \end{gathered}$
+        \end{tabular}
+    \end{center}
+
+    \begin{align*}
+        \sigma(z)&=\frac{1}{1+e^{-z}},
+        & R(z)&=\max(0,z),\\
+        \tanh(x)&=\frac{e^x-e^{-x}}{e^x+e^{-x}},
+        & \operatorname{Softmax}(x_i)&=\frac{e^{x_i}}{\sum_{j=1}^{d}e^{x_j}},\\
+        \operatorname{LeakyReLU}(x)&=
+            \begin{cases}
+                x,& x>0,\\
+                \alpha x,& x\le 0.
+            \end{cases}
+    \end{align*}
+
+    \subsection*{Граф вычислений и цепное правило}
+
+    Граф вычислений показывает зависимости между операциями. По цепному правилу
+    складываем вклады всех путей от $x_1$ к $y$.
+    \begin{center}
+        \begin{tabular}{@{}c@{\qquad}c@{}}
+            \raisebox{-0.5\height}{\includegraphics[width=0.34\linewidth]{kol-assets/figures/09-computational-graph.png}}
+            & $\displaystyle
+                \frac{\partial y}{\partial x_1}
+                =\frac{\partial y}{\partial u_1}\frac{\partial u_1}{\partial x_1}
+                +\frac{\partial y}{\partial u_2}\frac{\partial u_2}{\partial x_1}.$
+        \end{tabular}
+    \end{center}
+
+    \newpage
+    \subsection*{Функции потерь}
+
+    \textbf{Регрессия.} Для одного объекта $v=(v_1,\ldots,v_m)$ --- прогноз,
+    $y=(y_1,\ldots,y_m)$ --- правильный ответ, $m$ --- число компонент.
+    От $v_j$ зависит только $j$-е слагаемое. Коэффициент $\frac12$ сокращает
+    двойку при дифференцировании квадрата.
+    \[
+        L=\frac12\sum_{j=1}^{m}(v_j-y_j)^2,\qquad
+        \frac{\partial L}{\partial v_j}=\frac12\cdot 2(v_j-y_j)=v_j-y_j,\qquad
+        \frac{\partial L}{\partial v}=v-y.
+    \]
+    \[
+        L_{\mathrm{batch}}=\frac{1}{2n}\sum_{i=1}^{n}\sum_{j=1}^{m}(v_{ij}-y_{ij})^2
+    \]
+
+    \textbf{Бинарная классификация.} Для объекта $i$ метка $y_i\in\{0,1\}$.
+    Логит $z_i$ --- число на выходе последнего слоя до сигмоиды.
+    Сигмоида даёт вероятность класса $1$, $p_i=\sigma(z_i)=\frac{1}{1+e^{-z_i}}$.
+    Сам логит равен логарифму отношения шансов $z_i=\log\frac{p_i}{1-p_i}$.
+    \[
+        \ell_i=-\bigl[y_i\log p_i+(1-y_i)\log(1-p_i)\bigr],
+        \qquad \mathrm{LogLoss}=\frac1n\sum_{i=1}^{n}\ell_i.
+    \]
+
+    Дифференцируем потерю по вероятности и по логиту через цепное правило.
+    \begin{align*}
+        \frac{\partial\ell_i}{\partial p_i}
+        &= -\frac{y_i}{p_i}+\frac{1-y_i}{1-p_i}
+         =\frac{p_i-y_i}{p_i(1-p_i)},\\
+        \frac{\partial p_i}{\partial z_i}
+        &= -(1+e^{-z_i})^{-2}(-e^{-z_i})
+         =\frac{e^{-z_i}}{(1+e^{-z_i})^2}\\
+        &= \underbrace{\frac{1}{1+e^{-z_i}}}_{p_i}
+           \cdot\underbrace{\frac{e^{-z_i}}{1+e^{-z_i}}}_{1-p_i}
+         =p_i(1-p_i),\\
+        \frac{\partial\ell_i}{\partial z_i}
+        &=\frac{\partial\ell_i}{\partial p_i}\frac{\partial p_i}{\partial z_i}
+         =p_i-y_i.
+    \end{align*}
+    При усреднении по батчу обе производные делятся на $n$.
+    \[
+        \frac{\partial\,\mathrm{LogLoss}}{\partial p_i}
+        =\frac{p_i-y_i}{n\,p_i(1-p_i)},\qquad
+        \frac{\partial\,\mathrm{LogLoss}}{\partial z_i}=\frac{p_i-y_i}{n}.
+    \]
+
+    \textbf{Многоклассовая классификация.} После Softmax $p_y$ --- вероятность
+    истинного класса $y$, $p_k$ --- вероятность класса $k$.
+    \[
+        \ell=-\log p_y=\log\!\left(\sum_{j=1}^{K}e^{z_j}\right)-z_y,\qquad
+        \frac{\partial\ell}{\partial z_k}=p_k-\mathbf 1_{\{k=y\}}.
+    \]
+
+    \newpage
+    \subsection*{Обратное распространение ошибки и SGD}
+
+    \begin{center}
+        \begin{tabular}{@{}cc@{}}
+            \includegraphics[height=1.8cm]{kol-assets/figures/10-forward.png}
+            & \includegraphics[height=1.8cm]{kol-assets/figures/10-backward.png}\\
+            Прямой проход & Обратный проход
+        \end{tabular}
+    \end{center}
+
+    \begin{enumerate}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item Прямой проход --- вычисляем выход сети и потерю $L$.
+        \item Обратный проход --- вычисляем градиенты от выхода к входу.
+        \item Обновляем веса. В SGD берём случайный объект или мини-батч.
+        \item Повторяем до сходимости.
+    \end{enumerate}
+    \[
+        \frac{\partial L}{\partial w_{11}}
+        =\frac{\partial L}{\partial u_1}\frac{\partial u_1}{\partial w_{11}}
+        =\frac{\partial L}{\partial u_1}x_1,
+        \qquad
+        w_{11}^{(t+1)}=w_{11}^{(t)}-\gamma_t\frac{\partial L}{\partial w_{11}}.
+    \]
+
+    \subsection*{Линейный слой в матричном виде}
+
+    \textbf{Forward pass.} Вход $x\in\RR^d$, веса $W\in\RR^{m\times d}$, смещение $b\in\RR^m$.
+    Считаем $u=Wx+b$, $u_i=\sum_{j=1}^{d}W_{ij}x_j+b_i$.
+    Выход после активации $v=\operatorname{ReLU}(u)\in\RR^m$, $v_i=\max(0,u_i)$.
+
+    \textbf{Backward pass.} Пусть $g=\frac{\partial L}{\partial u}\in\RR^m$ --- входящий градиент.
+    Якобиан $\frac{\partial u}{\partial x}=W$, поэтому к входу передаём $W^\top g$.
+    По одному весу $\frac{\partial L}{\partial W_{ij}}=g_i x_j$. В матричном виде
+    \[
+        \frac{\partial L}{\partial x}=W^\top g,\qquad
+        \frac{\partial L}{\partial W}=g x^\top,\qquad
+        \frac{\partial L}{\partial b}=g.
+    \]
+
+    Для выхода $v=\operatorname{ReLU}(u)$ получаем
+    $\frac{\partial v}{\partial u}=\operatorname{diag}(\mathbf 1_{\{u_j>0\}})$ и
+    $g_j=\frac{\partial L}{\partial v_j}\mathbf 1_{\{u_j>0\}}$.
+    \subsection*{Регуляризация и архитектура}
+    \begin{itemize}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item Регуляризация --- $L_1/L_2$-штраф на веса и ранняя остановка по валидации.
+        \item Dropout --- при обучении обнуляем активации с вероятностью $p$,
+        остальные делим на $1-p$. На предсказании используем все активации.
+        \item Skip connections --- остаточный переход $h_{t+1}=h_t+F_t(h_t)$
+        даёт градиенту прямой путь через $h_t$.
+        \item BatchNorm --- по $n$ объектам. Пусть $h_{ij}$ --- активация признака $i$ у объекта $j$,
+        $\gamma_i,\beta_i$ --- обучаемые параметры.
+        \[
+            \mu_i=\frac1n\sum_{j=1}^{n}h_{ij},\qquad
+            \sigma_i^2=\frac1n\sum_{j=1}^{n}(h_{ij}-\mu_i)^2,\qquad
+            \tilde h_{ij}=\gamma_i\frac{h_{ij}-\mu_i}{\sqrt{\sigma_i^2+\varepsilon}}+\beta_i.
+        \]
+        На предсказании берём накопленные (среднее по батчам обучающей выборки) $\mu_i$ и $\sigma_i^2$.
+        \item LayerNorm --- аналогично BatchNorm, но по $m$ признакам одного объекта.
+        \[
+            \mu_j=\frac1m\sum_{i=1}^{m}h_{ij},\qquad
+            \sigma_j^2=\frac1m\sum_{i=1}^{m}(h_{ij}-\mu_j)^2,\qquad
+            \tilde h_{ij}=\gamma_i\frac{h_{ij}-\mu_j}{\sqrt{\sigma_j^2+\varepsilon}}+\beta_i.
+        \]
+        На предсказании берём $\mu_i$ и $\sigma_i^2$ для признакоов текущего объекта.
+    \end{itemize}
+
+    \newpage
+    \section{Билет №8}
+    \label{sec:sequence-models}
+
+    \subsection*{Рекуррентная нейросеть (RNN)}
+
+    Скрытое состояние $h_{t-1}$ передаём на следующий шаг. Веса общие для всех
+    шагов, $h_0$ обычно нулевое. Для RNN с $\tanh$ и выходом по словарю:
+    \[
+        h_t=\tanh(W_{xh}x_t+W_{hh}h_{t-1}+b_h),\qquad
+        \hat y_t=\operatorname{softmax}(W_{hy}h_t+b_y).
+    \]
+    \smallskip
+    {\centering
+        \includegraphics[width=0.78\linewidth]{kol-assets/figures/08-rnn-unrolled.png}\par
+        Развёртка RNN по времени\par
+        \medskip
+        \includegraphics[width=0.87\linewidth]{kol-assets/figures/08-rnn-configurations.png}\par
+        Варианты входов и выходов\par
+    }
+    \smallskip
+
+    \textbf{Backpropagation through time (BPTT).} В развёрнутой сети суммируем
+    вклады всех шагов в градиент общих весов. Для $s<t$ цепное правило даёт:
+    \[
+        \frac{\partial h_t}{\partial h_s}=J_t J_{t-1}\cdots J_{s+1}
+    \]
+    Из-за произведения якобианов градиент может затухать или взрываться. Чтобы решить эту проблему используется \textbf{Truncated BPTT}: делим всю последовательность на части, на каждой части используем один и те же веса. Градиенты проталкием не через всю последовательность, а только внутри каждой части.
+
+    \newpage
+    \subsection*{LSTM}
+
+    $c_t$ хранит память, $h_t$ служит выходом ячейки.
+    Пусть $z_t=[h_{t-1};x_t]$, $\sigma$ --- сигмоида.
+    \begin{align*}
+        f_t&=\sigma(W_fz_t+b_f), & i_t&=\sigma(W_iz_t+b_i),
+        & o_t&=\sigma(W_oz_t+b_o),\\
+        g_t&=\tanh(W_gz_t+b_g),&
+        c_t&=f_t\odot c_{t-1}+i_t\odot g_t,& h_t&=o_t\odot\tanh(c_t).
+    \end{align*}
+    $f_t$ управляет забыванием, $i_t$ --- записью кандидата $g_t$, $o_t$ --- выходом.
+    \par\smallskip
+    {\centering
+        \includegraphics[width=0.52\linewidth]{kol-assets/figures/08-lstm-cell.png}\par
+        \smallskip
+        {\large Ячейка LSTM\par}
+    }
+    \subsection*{Seq2seq}
+    Обычно состоит из двух частей (например, двух RNN):
+    \begin{enumerate}
+        \item Encoder. Читает входную последовательность и строит её числовое представление.
+        \item Decoder. Использует это представление и генерирует выходную последовательность, обычно по одному токену.
+    \end{enumerate}
+    \[
+        s_t=F_{\mathrm{dec}}\bigl(s_{t-1},\operatorname{Emb}(y_{t-1}),c\bigr),\qquad
+        p_\theta(\,\cdot\mid x_{1:n},y_{<t})=\operatorname{softmax}(W s_t+b).
+    \]
+    $F_{\mathrm{dec}}$ вычисляет новое состояние $s_t$ из прошлого состояния
+    $s_{t-1}$, эмбеддинга предыдущего токена $\operatorname{Emb}(y_{t-1})$
+    и контекста энкодера $c$ (например, $c=h_n$).
+
+    \textbf{Обучение.} При обучении на вход шага $t$ подаём истинный
+    $y_{t-1}$, а предсказываем $y_t$. Для первого шага $y_0=\langle\mathrm{BOS}\rangle$.
+    Целевая последовательность заканчивается токеном $\langle\mathrm{EOS}\rangle$,
+    который включаем в потерю:
+    \[
+        p_\theta(y_{1:m+1}\mid x_{1:n})
+            =\prod_{t=1}^{m+1}p_\theta(y_t\mid x_{1:n},y_{<t}),\qquad
+        L=-\sum_{t=1}^{m+1}\log p_\theta(y_t\mid x_{1:n},y_{<t}).
+    \]
+    \textbf{Генерация.} Подаём на следующий шаг уже выбранный токен и повторяем
+    до $\langle\mathrm{EOS}\rangle$.
+
+    \newpage
+    \subsection*{Механизм внимания в seq2seq}
+
+    Один $h_n$ сжимает весь вход в вектор фиксированной длины. Внимание сохраняет
+    все $h_i$ и собирает свой контекст $c_t$ для каждого шага. При одинаковых
+    размерностях $s_t$ и $h_i$ можно взять скалярное произведение:
+    \[
+        e_{ti}=s_t^\top h_i,\qquad
+        a_{ti}=\frac{\exp(e_{ti})}{\sum_{j=1}^n\exp(e_{tj})},\qquad
+        c_t=\sum_{i=1}^{n}a_{ti}h_i.
+    \]
+    $e_{ti}$ оценивает соответствие запросу, $a_{ti}$ задаёт вес состояния,
+    а $\sum_i a_{ti}=1$. Контекст $c_t$ объединяем с $s_t$ перед выходным слоем.
+    \begin{center}
+        \includegraphics[width=0.49\linewidth]{kol-assets/figures/08-seq2seq.png}\par\nobreak
+        \smallskip
+        Seq2seq с общим контекстом\par
+        \medskip
+        \includegraphics[width=0.44\linewidth]{kol-assets/figures/08-seq2seq-attention.png}\par\nobreak
+        \smallskip
+        Внимание на шаге декодера\par
+    \end{center}
+
+    \newpage
+    \subsection*{Внимание в матричном виде}
+
+    $Q$ --- запросы.\\
+    $K$ --- ключи, по которым определяем, насколько позиция подходит запросу.\\
+    $V$ --- значения, которые складываем с весами внимания.
+
+    $Q\in\RR^{n_q\times d_k}$, $K\in\RR^{n_k\times d_k}$,
+    $V\in\RR^{n_k\times d_v}$.
+    \[
+        S=\frac{QK^\top}{\sqrt{d_k}},\qquad
+        A=\operatorname{softmax}_{\text{стр}}(S)\in\RR^{n_q\times n_k},\qquad
+        Y=AV\in\RR^{n_q\times d_v}.
+    \]
+    \subsection*{Self-attention и многоголовое внимание}
+
+    В self-attention запросы, ключи и значения строятся из одной матрицы
+    токенов $X\in\RR^{n\times d}$, используя отдельные обучаемые проекции:
+    \[
+        Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V.
+    \]
+    В multi-head attention каждая из $H$ голов использует свои проекции. Выходы конкатенируем по признакам и умнажаются на отдельную матрицу весов для получения необходимой размерности:
+    \[
+        Y^{(r)}=\operatorname{Attn}(XW_Q^{(r)},XW_K^{(r)},XW_V^{(r)}),\qquad
+        \operatorname{MHA}(X)=[Y^{(1)}\mid\ldots\mid Y^{(H)}]W_O.
+    \]
+    Разные головы могут выделять разные связи между одними и теми же токенами.
+    \begin{center}
+        \includegraphics[width=0.6\linewidth]{kol-assets/figures/08-self-attention.png}\par\nobreak
+        \smallskip
+        Self-attention\par
+        \medskip
+        \includegraphics[width=0.6\linewidth]{kol-assets/figures/08-multihead-attention.png}\par\nobreak
+        \smallskip
+        Многоголовое внимание\par
+    \end{center}
+
+    \newpage
+    \subsection*{Transformer}
+
+    \textbf{Маски.} В декодере позиция $t$ предсказывает следующий токен, используя
+    только позиции $j\le t$. Перед softmax добавляем причинную маску:
+    \[
+        A=\operatorname{softmax}_{\text{стр}}(S+B),\qquad
+        B_{tj}=\begin{cases}
+            0,&j\le t,\\
+            -\infty,&j>t.
+        \end{cases}
+    \]
+    Поскольку $e^{-\infty}=0$, вес будущих позиций равен нулю. Маска паддинга
+    также обнуляет веса ключей $\langle\mathrm{PAD}\rangle$.
+
+    \textbf{Позиции.} Полное self-attention без позиционной информации
+    перестановочно эквивариантно: перестановка входов так же переставляет выходы.
+    В исходном Transformer к масштабированному эмбеддингу прибавляют $p_t$:
+    \[
+        X_t=\sqrt{d}\,\operatorname{Emb}(x_t)+p_t,\qquad
+        p_{t,2j}=\sin(t/10000^{2j/d}),\qquad
+        p_{t,2j+1}=\cos(t/10000^{2j/d}).
+    \]
+
+    \textbf{RoPE (Rotary Position Embedding).} Поворачиваем пары координат
+    запросов и ключей. Для позиции $t$ и пары $(2\ell,2\ell+1)$ угол равен
+    $t\omega_\ell$, где $\omega_\ell=10000^{-2\ell/d_k}$.
+    Матрица $R_t$ блочно-диагональная, с блоком $R(t\omega_\ell)$ для каждой пары.
+    \[
+        R(\phi)=
+        \begin{pmatrix}\cos\phi&-\sin\phi\\ \sin\phi&\cos\phi\end{pmatrix},
+        \qquad q_i'=R_iq_i,\quad k_j'=R_jk_j.
+    \]
+    В скалярном произведении позиционный поворот зависит от относительного сдвига $j-i$.
+    \[
+        (q_i')^\top k_j'=q_i^\top R_i^\top R_j k_j=q_i^\top R_{j-i}k_j.
+    \]
+
+    \subsubsection*{Блок энкодера}
+
+    \[
+        X
+        \xrightarrow{\text{Self-attention}}
+        A
+        \xrightarrow{\text{Add \& Norm}}
+        Z
+        \xrightarrow{\text{FFN}}
+        F
+        \xrightarrow{\text{Add \& Norm}}
+        Y.
+    \]
+
+    \textbf{FFN} - полносвязный слой.
+
+    \textbf{Add \& Norm} - прибавляет вход подслоя к его выходу и применяет LayerNorm.
+
+    \subsubsection*{Cross-attention}
+
+    Запросы берём из одной последовательности, а ключи и значения --- из другой.
+    В декодере Transformer $U$ --- состояния после причинного self-attention,
+    а $M$ --- выход энкодера.
+    \[
+        Q=UW_Q,\qquad K=MW_K,\qquad V=MW_V.
+    \]
+
+    \newpage
+    \begin{center}
+        \includegraphics[width=0.83\linewidth]{kol-assets/figures/08-transformer.png}\\[1ex]
+        Архитектура Transformer
+    \end{center}
+
+    \subsubsection*{GPT}
+
+    GPT --- авторегрессионный Transformer типа decoder-only. В его блоках работают
+    причинное self-attention и FFN. Линейный слой и softmax дают распределение
+    следующего токена по уже известному префиксу.
+
+    \newpage
+    \section{Билет №9}
+
+    \subsection*{Построение языковой модели}
+
+    Языковая модель задаёт вероятность последовательности токенов. Пусть $V$ --- словарь,
+    $w_{<t}$ --- префикс перед токеном $w_t$, а $w_T=\langle\mathrm{EOS}\rangle$.
+    По правилу умножения вероятностей
+    \[
+        p_\theta(w_{1:T})=\prod_{t=1}^{T}p_\theta(w_t\mid w_{<t}).
+    \]
+    При обучении с самоконтролем каждый токен корпуса служит целью для своего префикса.
+    Минимизируем среднюю кросс-энтропию $L_{\mathrm{LM}}$. На контрольном тексте её экспонента
+    даёт перплексию (эффективное число вариантов продолжения).
+    \[
+        L_{\mathrm{LM}}=-\frac{1}{T}\sum_{t=1}^{T}\log p_\theta(w_t\mid w_{<t}),
+        \qquad \mathrm{PPL}=\exp(L_{\mathrm{LM}}).
+    \]
+
+    \subsection*{$N$-граммные языковые модели}
+    \label{sec:ngram-language-models}
+
+    Рассматриваем $N$ последовательных слов.
+    \[
+        p(w_t\mid w_{<t})\approx p(w_t\mid h),\qquad
+        \widehat p_{\mathrm{ML}}(w\mid h)=\frac{C(h,w)}{C(h)},\qquad
+        C(h)=\sum_{v\in V}C(h,v).
+    \]
+    С ростом $N$ счётчики разреживаются. Новое продолжение получает ноль, а при $C(h)=0$
+    оценка не определена.
+    \begin{center}
+        \includegraphics[width=0.63\linewidth]{kol-assets/figures/09-trigram-window.png}\par\nobreak
+        Окно триграммной модели
+    \end{center}
+
+    \subsection*{Сглаживание Лапласа}
+
+    Добавляем единицу к счётчику каждого из $|V|$ возможных продолжений.
+    Все токены получают положительную вероятность. При $C(h)=0$ распределение равномерно.
+    \[
+        \widehat p_{\mathrm{Laplace}}(w\mid h)=\frac{C(h,w)+1}{C(h)+|V|}.
+    \]
+
+    \newpage
+    \subsection*{Нейросетевые языковые модели}
+
+    RNN или Transformer (\hyperref[sec:sequence-models]{билет~№8}) строит общее для всех префиксов
+    отображение в скрытое состояние $h_t$ перед прогнозом $w_t$.
+    Выходной слой выдаёт логиты $z_t$ по словарю.
+    \[
+        z_t=h_tW_{\mathrm{out}}+b,\qquad p_\theta(\cdot\mid w_{<t})=\operatorname{softmax}(z_t).
+    \]
+
+    \subsection*{Эмбеддинги}
+    Представляем токен или документ вектором.
+
+    \begin{itemize}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item \textbf{One-hot.} One-hot задаёт токен $w$ вектором $e_w$ длины $|V|$
+        с единицей на его позиции и нулями на остальных. Векторы разных токенов ортогональны.
+        \item \textbf{$n$-граммы.} Из документа выписываем окна из $n$ подряд идущих слов
+        или символов. Каждой $n$-грамме словаря соответствует координата со счётчиком её вхождений.
+        Получаем разреженный вектор документа, который учитывает порядок внутри окна.
+        Те же окна используются выше в \hyperref[sec:ngram-language-models]{$N$-граммной языковой модели}.
+        \item \textbf{TF-IDF.} Пусть $f_{t,d}$ --- число вхождений терма $t$
+        в документ $d$, $n_t$ --- число документов с этим термом, $N$ --- число документов в корпусе.
+        \[
+            \operatorname{tf}(t,d)=\frac{f_{t,d}}{\sum_s f_{s,d}},\qquad
+            \operatorname{idf}(t)=\log\frac{N}{n_t},\qquad
+            A_{t,d}=\operatorname{tf}(t,d)\operatorname{idf}(t).
+        \]
+        TF (term frequency) нормирует счётчик на длину документа. IDF (inverse document frequency)
+        повышает вес термов, редких по корпусу, и равен нулю для терма, который есть везде.
+        В матрице $A$ строки отвечают термам, столбцы --- документам. К ней можно применить SVD.
+
+        \item \textbf{Word2Vec.} Skip-gram предсказывает каждого соседа по центральному слову.
+        CBOW - наоборот, по контексту предсказывает центральное слово..
+        При negative sampling переходим от условной вероятности к дискриминации - слово в контексте или нет.
+        \begin{center}
+            \includegraphics[width=0.63\linewidth]{kol-assets/figures/09-word2vec.png}\par\nobreak
+            Skip-gram и CBOW в Word2Vec
+        \end{center}
+        \item \textbf{GloVe.} Собираем по всему корпусу матрицу $X$, где $X_{wc}$ --- число
+        появлений контекстного слова $c$ в окне вокруг центрального слова $w$.
+        \[
+            L=\sum_{X_{wc}>0} f(X_{wc})
+                \bigl(u_w^\top v_c+b_w+\tilde b_c-\log X_{wc}\bigr)^2,
+            \qquad f(x)=\min\!\left\{1,\left(\frac{x}{x_{\max}}\right)^\alpha\right\}.
+        \]
+        Векторы $u_w,v_c$ и скалярные смещения $b_w,\tilde b_c$ обучаются для центрального слова
+        и контекста соответственно. Для каждой наблюдавшейся пары берём квадрат ошибки между
+        прогнозом $u_w^\top v_c+b_w+\tilde b_c$ и целью $\log X_{wc}$.
+        Вес $f$ ослабляет вклад редких пар, при $x\ge x_{\max}$ он равен единице.
+        Параметр $\alpha>0$ задаёт рост веса (в оригинале $\alpha=3/4$, $x_{\max}=100$).
+    \end{itemize}
+
+    \subsection*{Transformer-Encoder. BERT}
+
+    Стопка энкодеров (\hyperref[sec:sequence-models]{билет~№8}) использует двунаправленное
+    self-attention, поэтому каждая позиция видит токены слева и справа.
+
+    \textbf{Сегментный эмбеддинг} указывает, к какой части входа относится токен.
+    Токены блока \texttt{[CLS]} $A$ \texttt{[SEP]} получают общий обучаемый вектор $S_A$,
+    а токены блока $B$ \texttt{[SEP]} --- вектор $S_B$. На позиции $t$ к вектору токена
+    $E_{w_t}$ прибавляем векторы позиции $P_t$ и сегмента $S_{s_t}$.
+    \[
+        x_t=E_{w_t}+P_t+S_{s_t},\qquad s_t\in\{A,B\}.
+    \]
+
+    \textbf{MLM (Masked Language Modeling).} Выбираем 15\% позиций $S$. Из них 80\% заменяем
+    на \texttt{[MASK]}, 10\% --- на случайный токен, 10\% оставляем как есть. Из испорченного входа
+    $\widetilde w$ восстанавливаем исходные $w_t$, считая ошибку только на $S$.
+    \[
+        L_{\mathrm{MLM}}=-\frac{1}{|S|}\sum_{t\in S}\log p_\theta(w_t\mid\widetilde w,t).
+    \]
+    \begin{center}
+        \includegraphics[width=0.66\linewidth]{kol-assets/figures/09-bert-mlm.png}\par\nobreak
+        Восстановление токена в BERT
+    \end{center}
+
+    \textbf{NSP (Next Sentence Prediction).} По выходу \texttt{[CLS]} определяем,
+    следует ли $B$ за $A$ в корпусе. В половине примеров $B$ взято случайно.
+
+    \subsection*{Transformer-Decoder. GPT}
+
+    GPT использует блоки с причинным self-attention, FFN, остаточными связями и нормализацией
+    (\hyperref[sec:sequence-models]{билет~№8}). На позиции $t$ видны позиции $j\le t$,
+    а цель сдвинута на следующий токен. 
+    \begin{center}
+        \includegraphics[width=0.67\linewidth]{kol-assets/figures/09-gpt-next-token.png}\par\nobreak
+        Сдвиг целей при обучении GPT
+    \end{center}
+
+    \subsection*{Pre-training и post-training больших языковых моделей}
+
+    \textbf{Pre-training.} На большом текстовом корпусе учим базовую причинную модель
+    предсказывать следующий токен по $L_{\mathrm{LM}}$.
+
+    \textbf{Post-training.} Настраиваем поведение базовой модели. При SFT
+    (Supervised Fine-Tuning) подаём инструкцию $x$ и эталонный ответ $y$ одной строкой.
+    Считаем потерю по токенам ответа, включая конец. 
+
+    \subsection*{PEFT. Prompt Tuning и LoRA}
+
+    PEFT (Parameter-Efficient Fine-Tuning) обучает малую долю параметров.
+
+    \textbf{Prompt Tuning.} Перед эмбеддингами запроса $E(x)\in\RR^{N\times D}$ ставим
+    $p$ обучаемых векторов $P\in\RR^{p\times D}$, где $N$ --- число токенов запроса,
+    $D$ --- размерность эмбеддинга. Вход модели --- конкатенация по позициям.
+    \[
+        X'=\begin{bmatrix}P\\E(x)\end{bmatrix}\in\RR^{(p+N)\times D}.
+    \]
+    Минимизируем потери SFT, обновляя $pD$ параметров $P$ при замороженных весах модели.
+    При генерации добавляем тот же обученный мягкий промпт ко всем запросам этой задачи.
+    \begin{center}
+        \includegraphics[width=0.20\linewidth]{kol-assets/figures/09-prompt-tuning.png}\par\nobreak
+        Мягкий промпт на входе модели
+    \end{center}
+
+    \textbf{LoRA (Low-Rank Adaptation).} Замораживаем $W_0\in\RR^{d_{\mathrm{in}}\times d_{\mathrm{out}}}$
+    и учим низкоранговую поправку. Для матрицы входных состояний $X$ получаем
+    \[
+        Y=X\bigl(W_0+\tfrac{\alpha}{r}AB\bigr),\quad
+        A\in\RR^{d_{\mathrm{in}}\times r},\quad B\in\RR^{r\times d_{\mathrm{out}}}.
+    \]
+    $r$ ограничивает ранг поправки, $s=\alpha/r$ задаёт её масштаб. Учим $r(d_{\mathrm{in}}+d_{\mathrm{out}})$
+    параметров. На старте $A$ случайна, $B=0$. После обучения поправку можно сложить с $W_0$.
+    \begin{center}
+        \includegraphics[width=0.57\linewidth]{kol-assets/figures/09-lora.png}\par\nobreak
+        Замороженная проекция и обучаемая ветвь LoRA
+    \end{center}
+    \subsection*{Выравнивание (alignment). RLHF}
+
+    Выравнивание подстраивает ответы под заданные предпочтения. В RLHF (Reinforcement Learning
+    from Human Feedback) берём модель после SFT как старт и фиксированный референс $\pi_{\mathrm{ref}}$.
+    Асессор сравнивает два ответа на промпт $x$ и выбирает $y^+$ вместо $y^-$. Модель награды
+    даёт каждому ответу скалярную оценку $r_\phi(x,y)$. По модели Брэдли--Терри вероятность
+    выбора $y^+$ зависит от разности оценок.
+    \[
+        P(y^+\succ y^-\mid x)=\sigma\bigl(r_\phi(x,y^+)-r_\phi(x,y^-)\bigr),
+        \qquad \sigma(z)=\frac{1}{1+e^{-z}}.
+    \]
+    Потеря на паре равна отрицательному логарифму вероятности наблюдаемого выбора.
+    \[
+        L_{\mathrm{RM}}(x,y^+,y^-)=-\log P(y^+\succ y^-\mid x).
+    \]
+
+    Затем сэмплируем ответы $y$ из стратегии $\pi_\theta(\cdot\mid x)$ и максимизируем награду
+    со штрафом за отклонение от референса. 
+    \[
+        J(\theta)=\EE_{x,y}\Bigl[r_\phi(x,y)-\beta\log\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}\Bigr],
+        \qquad \beta>0.
+    \]
+    \begin{center}
+        \includegraphics[width=0.76\linewidth]{kol-assets/figures/09-rlhf.png}\par\nobreak
+        Этапы RLHF
+    \end{center}
+
+    \subsection*{PPO, DPO и GRPO в выравнивании}
+
+    \subsubsection*{PPO (Proximal Policy Optimization)}
+
+    Состояние $s_t=(x,y_{<t})$ --- префикс, действие $a_t=y_t$ --- следующий токен.
+    Из $\pi_{\mathrm{old}}$ сэмплируем батч и распределяем награду по шагам до $T$.
+    \[
+        \widetilde r_t=\mathbf{1}_{\{t=T\}}r_\phi(x,y)
+            -\beta\log\frac{\pi_{\mathrm{old}}(a_t\mid s_t)}{\pi_{\mathrm{ref}}(a_t\mid s_t)}.
+    \]
+    $r_\phi$ начисляется в конце ответа, вклад KL к $\pi_{\mathrm{ref}}$ --- на каждом шаге.
+    По наградам $\widetilde r_t$ считаем возврат $G_t$, а критик $V_\psi(s_t)$ предсказывает его
+    из префикса. Берём $\widehat A_t=G_t-V_\psi(s_t)$ и
+    $\rho_t=\pi_\theta(a_t\mid s_t)/\pi_{\mathrm{old}}(a_t\mid s_t)$.
+    Актор минимизирует потерю PPO-clip из \hyperref[sec:reinforcement-learning]{билета~№6}.
+    \[
+        L_{\mathrm{PPO}}(\theta)=-\widehat{\EE}_t\Bigl[\min\bigl(\rho_t\widehat A_t,
+            \operatorname{clip}(\rho_t,1-\varepsilon,1+\varepsilon)\widehat A_t\bigr)\Bigr].
+    \]
+    $\operatorname{clip}$ обрезает отношение до $[1-\varepsilon,1+\varepsilon]$.
+    Стратегию $\pi_{\mathrm{old}}$ и оценки $\widehat A_t$ фиксируем на батч.
+    Критик минимизирует $\widehat{\EE}_t[(V_\psi(s_t)-G_t)^2]$.
+
+    \subsubsection*{DPO (Direct Preference Optimization)}
+
+    По готовым парам учим модель давать $y^+$ больший выигрыш относительно референса, чем $y^-$.
+    \[
+        \ell_\theta(x,y)=\log\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)},\qquad
+        L_{\mathrm{DPO}}=-\log\sigma\bigl(\beta[\ell_\theta(x,y^+)-\ell_\theta(x,y^-)]\bigr).
+    \]
+    $\pi(y\mid x)$ --- произведение вероятностей токенов ответа. $\beta\ell_\theta$ --- неявная награда.
+
+    \subsubsection*{GRPO (Group Relative Policy Optimization)}
+
+    Из $\pi_{\mathrm{old}}$ сэмплируем $G$ ответов на промпт $x$. Награды $R_i$ даёт модель
+    или проверяющая программа. Критика заменяют среднее $\bar R$ и стандартное отклонение
+    $\sigma_R$ по группе. Преимущество одинаково для всех токенов ответа $i$.
+    \[
+        \widehat A_i=\frac{R_i-\bar R}{\sigma_R+\epsilon},\qquad \epsilon>0.
+    \]
+    Для токена $t$ ответа $i$ считаем отношение $\rho_{i,t}$ по той же формуле, что в PPO.
+    Минимизируем потерю, усредняя по токенам внутри ответа, затем по ответам и промптам.
+    \begin{align*}
+        L_{\mathrm{GRPO}}(\theta)&=\widehat{\EE}_{x,i,t}\Bigl[
+            -\min\bigl(\rho_{i,t}\widehat A_i,
+                \operatorname{clip}(\rho_{i,t},1-\varepsilon,1+\varepsilon)\widehat A_i\bigr)
+            +\beta D_{i,t}\Bigr],\\
+        D_{i,t}&=D_{\mathrm{KL}}\bigl(\pi_\theta(\cdot\mid s_{i,t})\,\|\,\pi_{\mathrm{ref}}(\cdot\mid s_{i,t})\bigr).
+    \end{align*}
+    {\centering
+        \includegraphics[width=0.62\linewidth]{kol-assets/figures/09-grpo-advantage.png}\par\nobreak
+        Преимущества ответов внутри группы GRPO\par
+    }
+
+    \newpage
+    \section{Билет №10}
+
+    \subsection*{Задачи компьютерного зрения}
+
+    \begin{itemize}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item \textbf{Классификация} --- метка изображения.
+        \item \textbf{Локализация} --- класс и рамка одного объекта.
+        \item \textbf{Детекция} --- список рамок, классов и оценок уверенности
+            (\hyperref[sec:object-detection]{билет~№11}).
+        \item \textbf{Семантическая сегментация} --- класс каждого пикселя.
+        \item \textbf{Сегментация экземпляров} --- отдельная маска каждого объекта.
+        \item \textbf{Ключевые точки и поза} --- координаты суставов или ориентиров на лице.
+        \item \textbf{Поиск и верификация} --- сравнение векторов признаков для поиска похожих
+            снимков или проверки, изображён ли на них один и тот же объект.
+        \item \textbf{Распознавание текста (OCR)} --- поиск и чтение строк текста.
+        \item \textbf{Оценка глубины} --- расстояние до видимой поверхности в каждом пикселе по одному кадру.
+        \item \textbf{Трекинг} --- сопоставление объектов между кадрами.
+        \item \textbf{Генерация и редактирование} --- создание изображения или изменение его части.
+    \end{itemize}
+
+    {\centering
+        \includegraphics[width=0.97\linewidth]{kol-assets/figures/10-vision-tasks.png}\par\nobreak
+    }
+
+    \subsection*{Свёрточные нейронные сети}
+
+    Бэкбон CNN чередует свёртки, нелинейности и уменьшение разрешения.
+    Ранние слои выделяют границы и текстуры, глубокие собирают более крупные структуры.
+    Голова преобразует признаки в ответ задачи.
+
+    \newpage
+    \subsection*{Свёрточный слой}
+
+    Каждый фильтр $F_m$ размера $k_h\times k_w\times C_{\mathrm{in}}$ даёт одну из $C_{\mathrm{out}}$ карт.
+    Для дополненного входа $\widetilde X$ и шагов $s_h,s_w$ отклик $Y_{ijm}$ равен скалярному
+    произведению окна и фильтра плюс смещение $b_m$.
+    \[
+        Y_{ijm}=b_m+\sum_{c=1}^{C_{\mathrm{in}}}
+            \sum_{u=0}^{k_h-1}\sum_{v=0}^{k_w-1}
+            F_{muvc}\,\widetilde X_{is_h+u,\,js_w+v,\,c}.
+    \]
+    Ядро прикладывается в записанном виде (кросс-корреляция).
+    Число параметров со смещениями равно $(k_hk_w C_{\mathrm{in}}+1)C_{\mathrm{out}}$.
+
+    {\centering
+        \includegraphics[width=0.59\linewidth]{kol-assets/figures/10-convolution.png}\par\nobreak
+    }
+
+    $p$ --- дополнение с каждой стороны (padding), $s$ --- расстояние между началами окон (stride).
+    
+    {\centering
+        \includegraphics[width=0.60\linewidth]{kol-assets/figures/10-stride-padding.png}\par\nobreak
+    }
+
+    \subsection*{Слой max-pooling}
+
+    В каждом канале берём максимум по каждому окну $k_h\times k_w$. При max-pooling градиент передаётся только тому элементу, который был выбран максимумом.
+    
+    {\centering
+        \includegraphics[width=0.52\linewidth]{kol-assets/figures/10-max-pooling.png}\par\nobreak
+    }
+
+    \newpage
+    \subsection*{Эволюция архитектур}
+
+    \textbf{AlexNet (ILSVRC 2012).} Пять свёрточных и три полносвязных слоя, ReLU,
+    max-pooling на части карт и dropout в полносвязной части.
+
+    {\centering
+        \includegraphics[width=0.97\linewidth]{kol-assets/figures/10-alexnet.png}\par\nobreak
+        Архитектура AlexNet\par
+    }
+
+    \textbf{VGG-16.} Пять блоков свёрток $3\times3$ с ReLU. После каждого блока max-pooling
+    делит высоту и ширину пополам. Из входа $224\times224\times3$ получаем карту $7\times7\times512$.
+    Затем идут полносвязные слои и softmax.
+
+    {\centering
+        \includegraphics[width=0.97\linewidth]{kol-assets/figures/10-vgg.png}\par\nobreak
+        Архитектура VGG-16\par
+    }
+
+    \newpage
+    \textbf{Inception (GoogLeNet).} Параллельные ветви со свёртками $1\times1$, $3\times3$,
+    $5\times5$ и пулингом дают карты одного пространственного размера.
+    Выходы конкатенируют по каналам. Проекция $1\times1$ смешивает каналы каждой позиции
+    и уменьшает их число перед дорогими свёртками.
+
+    {\centering
+        \includegraphics[width=0.68\linewidth]{kol-assets/figures/10-inception.png}\par\nobreak
+        Блок Inception со сжатием каналов\par
+    }
+
+    \textbf{ResNet.} При одинаковых формах входа $x$ и выхода ветви $F(x)$ блок учит остаток.
+    Для якобиана ветви $J_F(x)$ и градиента потерь по выходу $z$ имеем
+    \[
+        z=x+F(x),\qquad
+        \nabla_x L=\nabla_z L+J_F(x)^\top\nabla_z L.
+    \]
+    Обходная связь добавляет прямой вклад $\nabla_z L$. Форму обходной ветви можно согласовать
+    свёрткой $1\times1$. В узком месте две свёртки $1\times1$ сжимают и восстанавливают
+    каналы вокруг свёртки $3\times3$.
+
+    {\centering
+        \includegraphics[width=0.70\linewidth]{kol-assets/figures/10-resnet.png}\par\nobreak
+        Остаточный блок с узким местом\par
+    }
+
+    \newpage
+    \section{Билет №11}
+    \label{sec:object-detection}
+
+    \subsection*{Object detection}
+
+    По изображению детектор выдаёт список классов и bounding box.
+
+    \subsection*{Метрики}
+
+    \textbf{IoU и Dice.} Для рамок $B,G$ обозначим площадь через $|\cdot|$.
+    \[
+        \operatorname{IoU}(B,G)=\frac{|B\cap G|}{|B|+|G|-|B\cap G|},
+        \qquad
+        \operatorname{Dice}(B,G)=\frac{2|B\cap G|}{|B|+|G|}.
+    \]
+    \textbf{Precision--Recall.} Фиксируем класс $c$ и порог IoU $\tau$.
+    \begin{enumerate}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item Сортируем прогнозы класса $c$ по убыванию уверенности $s$ на всей выборке.
+        \item Идём по списку. Для каждого прогноза ищем рамку с максимальным IoU среди рамок
+            разметки того же класса и изображения, у которых ещё нет пары.
+            При $\operatorname{IoU}\ge\tau$ связываем прогноз с рамкой и засчитываем TP.
+            Прогноз без пары даёт FP.
+        \item Для первых $k$ прогнозов объекты без пары дают FN. По TP, FP и FN считаем
+            precision $P_k$ и recall $R_k$ по формулам \hyperlink{section.5}{билета~№5}.
+    \end{enumerate}
+
+    \textbf{AP и mAP.} $r$ --- целевой recall, $P_k,R_k$ --- precision и recall первых $k$ прогнозов.
+    \[
+        P_{\mathrm{interp}}(r)=\max_{k:\,R_k\ge r}P_k,\qquad
+        \operatorname{AP}_{c,\tau}=\int_0^1 P_{\mathrm{interp}}(r)\,dr.
+    \]
+    $P_{\mathrm{interp}}(r)$ --- максимальный precision при $R_k\ge r$ (ноль при недостижимом $r$).
+    AP --- площадь под огибающей для класса $c$ и порога IoU $\tau$, mAP --- средняя AP по классам.
+    COCO усредняет по 101 уровню $r$ и порогам IoU $0.50,0.55,\ldots,0.95$. Для $\mathrm{AP}_{50}$ $\tau=0.50$.
+
+    {\centering
+        \includegraphics[width=0.41\linewidth]{kol-assets/figures/11-precision-recall.png}\par\nobreak
+        Огибающая precision--recall при AP $=0.75$\par
+    }
+
+    \textbf{NMS (Non-Maximum Suppression).} Берём самый уверенный прогноз и подавляем
+    прогнозы того же класса, чьё IoU с ним выше порога. Повторяем на оставшихся кандидатах.
+
+    {\centering
+        \includegraphics[width=0.37\linewidth]{kol-assets/figures/11-nms.png}\par\nobreak
+        Подавление дубликата при пороге IoU $0.5$\par
+    }
+
+    \newpage
+    \subsection*{Two-stage детекторы}
+
+    Первая стадия предлагает области (region proposals), вторая определяет класс
+    и уточняет координаты каждой области.
+
+    \textbf{R-CNN.} Selective Search объединяет похожие соседние участки по цвету, текстуре и геометрии.
+    Для каждой полученной рамки приводим кроп к размеру входа CNN и отдельно извлекаем
+    признаки. Линейные SVM оценивают классы, регрессия уточняет рамку.
+
+    \textbf{Fast R-CNN.}
+    \begin{enumerate}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item CNN один раз строит карту снимка. Selective Search на том же снимке ищет рамки.
+        \item \textbf{RoI Pooling.} Переносим рамки на готовую карту CNN и округляем границы.
+            Каждую область делим на фиксированное число ячеек по каждой оси.
+            Берём максимум в каждой ячейке отдельно по каналам и получаем тензор фиксированного размера.
+        \item По признакам каждой RoI две головы предсказывают класс (включая фон)
+            и поправки к рамке. После уточнения рамок применяем NMS.
+    \end{enumerate}
+
+    $B=(x,y,w,h)$ --- рамка-кандидат, $G=(x^*,y^*,w^*,h^*)$ --- рамка из разметки.
+    Целевые поправки $t$ задают сдвиг центра в долях размера и логарифмы отношений размеров.
+    Применяем предсказанные поправки $\hat t$ к $B$ и получаем уточнённую рамку $\widehat B$.
+    \[
+        t=\left(\frac{x^*-x}{w},\frac{y^*-y}{h},\log\frac{w^*}{w},\log\frac{h^*}{h}\right),
+        \quad
+        \widehat B=(x+w\hat t_x,\,y+h\hat t_y,\,we^{\hat t_w},\,he^{\hat t_h}).
+    \]
+    Кросс-энтропию считаем по вероятности $p_c$ целевого класса. Поправки берём для
+    этого же класса, кроме фона ($c=0$). 
+    \[
+        L=-\log p_c+\lambda\mathbf{1}_{\{c>0\}}\sum_{q\in\{x,y,w,h\}}
+            \operatorname{smooth}_{L_1}(\hat t_q-t_q),\qquad
+        \operatorname{smooth}_{L_1}(e)=
+        \begin{cases}
+            e^2/2,& |e|<1,\\
+            |e|-1/2,& |e|\ge1.
+        \end{cases}
+    \]
+
+    \subsubsection*{Faster R-CNN}
+
+    \begin{enumerate}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item \textbf{Backbone} --- например, ResNet или MobileNet --- обрабатывает изображение
+            и создаёт карту признаков.
+        \item \textbf{RPN (Region Proposal Network)} по этой карте предлагает рамки, где могут
+            находиться объекты. Для этого в разных позициях рассматриваются \textbf{anchors} ---
+            исходные рамки разных размеров и пропорций. Для каждого anchor RPN даёт два предсказания.
+            \begin{itemize}
+                \setlength{\itemsep}{0pt}
+                \setlength{\parsep}{0pt}
+                \item \textbf{objectness} --- есть ли здесь какой-нибудь объект.
+                \item \textbf{Поправки к рамке} --- как сдвинуть её и изменить размер.
+            \end{itemize}
+            После фильтрации и NMS остаются наиболее перспективные области.
+        \item \textbf{RoI Pooling} извлекает из общей карты признаки каждой предложенной области
+            и приводит их к одинаковому размеру.
+        \item \textbf{Голова детектора} для каждой области определяет конкретный класс или фон
+            и ещё раз уточняет рамку.
+    \end{enumerate}
+
+    В RPN свёртка $3\times3$ читает окрестность позиции. Для $k$ якорей в позиции головы $1\times1$
+    выдают $2k$ логитов «объект/фон» и $4k$ поправок.
+    При обучении положительные якоря имеют IoU $>0.7$ или лучший IoU для объекта.
+    Среди прочих берём в фон якоря с IoU $<0.3$ со всеми объектами. Регрессию учим на положительных.
+
+    {\centering
+        \includegraphics[width=0.90\linewidth]{kol-assets/figures/11-rcnn-family.png}\par\nobreak
+        Порядок вычислений в семействе R-CNN\par
+    }
+
+    \subsection*{One-stage детекторы}
+
+    Головы сразу предсказывают рамки и конечные классы на карте признаков.
+    На выходе применяют порог уверенности и NMS.
+
+    \textbf{YOLOv1.} Объект относится к клетке сетки $S\times S$ по центру рамки.
+    Для каждой клетки полносвязный слой выдаёт $B$ рамок (четыре координаты и скор на рамку)
+    и общий вектор из $C$ оценок классов. Для PASCAL VOC $S=7$, $B=2$, $C=20$.
+    \[
+        S\times S\times(5B+C)=7\times7\times30,\qquad
+        s_c=P(c\mid\mathrm{object})\,s_{\mathrm{box}}.
+    \]
+    $s_{\mathrm{box}}$ оценивает $\Pr(\mathrm{object})\cdot\operatorname{IoU}$
+    с разметкой. $s_c$ ранжирует рамки класса $c$. Центр задаётся относительно клетки,
+    размеры --- относительно изображения.
+
+    {\centering
+        \includegraphics[width=0.62\linewidth]{kol-assets/figures/11-yolov1.png}\par\nobreak
+        Выход одной клетки YOLOv1\par
+    }
+
+    \begin{samepage}
+        \textbf{Функция потерь YOLOv1.} $P$ --- ответственные рамки (с наибольшим IoU
+        в клетках с объектом), $N$ --- остальные рамки, $O$ --- клетки с объектом.
+        Шляпки обозначают прогнозы. Для рамки $b\in P$ разметка задаёт $x_b,y_b,w_b,h_b$,
+        а целевой скор $s_b$ равен её IoU с разметкой. Для $b\in N$ целевой скор равен нулю.
+        $p_i(c)$ --- индикатор истинного класса $c$ в клетке $i$.
+        \begin{align*}
+            D_b &= (\hat x_b-x_b)^2+(\hat y_b-y_b)^2
+                +(\sqrt{\hat w_b}-\sqrt{w_b})^2+(\sqrt{\hat h_b}-\sqrt{h_b})^2,\\
+            L &= 5\sum_{b\in P}D_b+\sum_{b\in P}(\hat s_b-s_b)^2
+                +0.5\sum_{b\in N}\hat s_b^2
+                +\sum_{i\in O}\sum_{c=1}^{C}(\hat p_i(c)-p_i(c))^2.
+        \end{align*}
+    \end{samepage}
+
+    \textbf{SSD (Single Shot MultiBox Detector).}
+    YOLOv1 предсказывает рамки на одной сетке и использует общие оценки классов для рамок клетки.
+    SSD уточняет исходные рамки на нескольких картах и классифицирует каждую рамку отдельно.
+
+    \begin{enumerate}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item \textbf{CNN извлекает признаки изображения}, затем дополнительные свёртки
+            создают всё меньшие карты. В SSD300 бэкбон VGG-16 и дополнительные слои дают шесть карт,
+            в том числе $38\times38$, $19\times19$ и $10\times10$. Подробные карты помогают искать
+            мелкие объекты, грубые --- крупные.
+        \item \textbf{В каждой позиции каждой карты} заданы несколько исходных рамок
+            разных размеров и пропорций --- \textit{default boxes}, аналог якорей.
+        \item \textbf{Свёрточные головы} предсказывают для каждой исходной рамки два набора величин.
+            \begin{itemize}
+                \setlength{\itemsep}{0pt}
+                \setlength{\parsep}{0pt}
+                \item $C+1$ оценок классов, включая фон.
+                \item Четыре поправки к положению и размеру рамки.
+            \end{itemize}
+        \item После уточнения рамок применяют фильтрацию по уверенности и \textbf{NMS}.
+    \end{enumerate}
+
+    При обучении положительные цели --- лучший якорь для каждого объекта и якоря с IoU $>0.5$.
+    Кросс-энтропию считаем на положительных и трудных фонах (до $3$ на положительный,
+    отбор по ошибке), Smooth $L_1$ --- на положительных. Потерю делим на число положительных.
+
+    \newpage
+    \subsubsection*{YOLOv3}
+
+    Бэкбон Darknet-53 с остаточными блоками строит карты разного разрешения.
+    YOLOv3 использует пирамиду по принципу FPN (Feature Pyramid Network), чтобы
+    передать признаки глубоких слоёв на карты высокого разрешения.
+
+    \begin{enumerate}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item Начинаем с глубокой карты. \textbf{Upsampling} удваивает её высоту и ширину.
+        \item Конкатенируем увеличенную карту по каналам с более ранней картой бэкбона
+            того же разрешения. Повторяем переход для следующего масштаба.
+        \item Свёрточные головы дают прогнозы на трёх масштабах. На каждом уровне для
+            трёх якорей в позиции получаем $3(C+5)$ каналов. На якорь приходится по
+            четыре координаты, objectness и $C$ оценок классов.
+    \end{enumerate}
+
+    Карты высокого разрешения помогают находить мелкие объекты, низкого --- крупные.
+
+    На схеме классической FPN свёртка $1\times1$ выравнивает число каналов для
+    поэлементного сложения карт (знак $+$). Свёртка $3\times3$ готовит выходные карты.
+
+    {\centering
+        \includegraphics[width=0.76\linewidth]{kol-assets/figures/11-fpn.png}\par\nobreak
+    }
+
+    \newpage
+    \section{Билет №12}
+
+    \subsection*{Object segmentation}
+
+    \textbf{Семантическая сегментация} назначает класс каждому пикселю.
+    \textbf{Сегментация экземпляров} выдаёт отдельную маску для каждого объекта,
+    в том числе для объектов одного класса.
+
+    {\centering
+        \includegraphics[width=0.62\linewidth]{kol-assets/figures/12-segmentation-masks.png}\par\nobreak
+    }
+
+    Для изображения $H\times W$ семантическая сеть выдаёт $C$ логитов $z_{ijc}$ на пиксель
+    (включая фон). $p_{ij}(c)$ --- вероятность класса после softmax по каналам,
+    $y_{ij}$ --- класс из разметки, $\hat y_{ij}$ --- прогноз. Учим по средней кросс-энтропии.
+    \[
+        p_{ij}(c)=\frac{e^{z_{ijc}}}{\sum_{r=1}^C e^{z_{ijr}}},\qquad
+        \hat y_{ij}=\arg\max_c p_{ij}(c),\qquad
+        L=-\frac{1}{HW}\sum_{i,j}\log p_{ij}(y_{ij}).
+    \]
+    Для \hyperref[sec:object-detection]{IoU и Dice} считаем мощности множеств пикселей масок.
+    mIoU --- среднее IoU по классам.
+
+    \subsection*{Up-sampling}
+
+    Up-sampling увеличивает размер карты по каждому каналу.
+    Можно либо копировать значения, либо вставлять нули.
+
+    {\centering
+        \includegraphics[width=0.62\linewidth]{kol-assets/figures/12-upsampling.png}\par\nobreak
+    }
+
+    \newpage
+    \subsection*{Up-pooling (max-unpooling)}
+
+    Делаем \hyperlink{section.10}{max-pooling}, сохраняем индексы максимума. Восстанавливаем: ставим максимумы на старые места, остальное - нули. Значения, отброшенные при max-pooling, теряются.
+
+    {\centering
+        \includegraphics[width=0.66\linewidth]{kol-assets/figures/12-max-unpooling.png}\par\nobreak
+    }
+
+    \subsection*{Transposed convolution}
+
+    «Обратная» операция к свёртке.
+
+    {\centering
+        \includegraphics[width=0.59\linewidth]{kol-assets/figures/12-transposed-convolution.png}\par\nobreak
+    }
+
+    Умножаем ядро на каждое число входа. Складываем вклады по клеткам.
+    \[
+        \begin{pmatrix}1&2&0\\3&0&0\\0&0&0\end{pmatrix}
+        +\begin{pmatrix}0&2&4\\0&6&0\\0&0&0\end{pmatrix}
+        +\begin{pmatrix}0&0&0\\3&6&0\\9&0&0\end{pmatrix}
+        +\begin{pmatrix}0&0&0\\0&4&8\\0&12&0\end{pmatrix}
+        =\begin{pmatrix}1&4&4\\6&16&8\\9&12&0\end{pmatrix}.
+    \]
+
+    \subsection*{Dilation}
+
+    {\centering
+        \includegraphics[width=0.43\linewidth]{kol-assets/figures/12-dilation.png}\par\nobreak
+    }
+
+    \newpage
+    \subsection*{Interpolation}
+
+    При увеличении карты признаков или логитов интерполяция вычисляет значения
+    в новых позициях по соседним отсчётам исходной карты.
+
+    Билинейная интерполяция берёт четыре соседних значения $a_{00},a_{10},a_{01},a_{11}$.
+    Доли $u,v\in[0,1]$ задают положение новой точки по горизонтали и вертикали.
+    \[
+        a(u,v)=(1-u)(1-v)a_{00}+u(1-v)a_{10}+(1-u)v a_{01}+uv a_{11}.
+    \]
+    Веса суммируются в $1$. Бикубическая интерполяция использует более широкую
+    окрестность и кубические функции. Обе операции используют фиксированные правила.
+    Для дискретных меток используем ближайшего соседа.
+
+    \subsection*{Fully Convolutional Networks (FCN)}
+
+    Сеть сохраняет пространственную структуру карт. Свёртка $1\times1$ выдаёт логиты классов
+    в каждой позиции, а up-sampling приводит грубую карту логитов к разрешению изображения.
+    Прогнозы соседних пикселей используют общие свёрточные признаки.
+
+    {\centering
+        \includegraphics[width=0.96\linewidth]{kol-assets/figures/12-fcn.png}\par
+    }
+
+    \newpage
+    \subsection*{DeConvNet}
+
+    Кодировщик уменьшает карты и собирает контекст. Декодер увеличивает карты через
+    unpooling по сохранённым индексам и уплотняет их обучаемыми свёртками.
+
+    {\centering
+        \includegraphics[width=0.96\linewidth]{kol-assets/figures/12-deconvnet.png}\par
+    }
+
+    \subsection*{U-Net}
+
+    После каждого увеличения декодер конкатенирует по каналам свои признаки и карту
+    кодировщика того же разрешения (skip connection). Так в декодер поступают детали
+    ранних карт. Свёртка $1\times1$ выдаёт $C$ логитов в каждой позиции.
+    В исходной U-Net свёртки без padding уменьшают карты, поэтому перед конкатенацией
+    карты кодировщика обрезают.
+
+    {\centering
+        \includegraphics[width=0.96\linewidth]{kol-assets/figures/12-unet.png}\par\nobreak
+        U-Net на трёх масштабах\par
+    }
+
+    \newpage
+    \subsection*{DeepLab}
+
+    Дилатированные свёртки собирают контекст, сохраняя разрешение карты.
+    В DeepLabv3 модуль ASPP (Atrous Spatial Pyramid Pooling) параллельно применяет
+    свёртку $1\times1$, свёртки $3\times3$ с $d=6,12,18$ и глобальный пулинг с проекцией
+    $1\times1$ и увеличением. Выходы конкатенируются и смешиваются свёрткой $1\times1$.
+
+    {\centering
+        \includegraphics[width=0.47\linewidth]{kol-assets/figures/12-deeplab-aspp.png}\par\nobreak
+    }
+
+    \subsection*{PSPNet}
+
+    Pyramid pooling усредняет одну карту признаков до сеток $1\times1$, $2\times2$,
+    $3\times3$ и $6\times6$. Каждую ветвь обрабатывают свёрткой $1\times1$ и увеличивают
+    до исходного разрешения. Ветви конкатенируют с исходной картой.
+
+    {\centering
+        \includegraphics[width=0.51\linewidth]{kol-assets/figures/12-pspnet-pyramid-pooling.png}\par\nobreak
+    }
+
+    \newpage
+    \subsection*{Mask R-CNN}
+
+    Как в \hyperref[sec:object-detection]{Faster R-CNN}, бэкбон строит общую карту признаков,
+    а RPN предлагает рамки. Каждая рамка задаёт область-кандидат \textbf{RoI} (Region of Interest).
+    Для извлечения признаков этой области RoI Pooling заменяют на \textbf{RoIAlign}.
+    К двум головам детектора (класс и поправки к рамке) добавляют третью --- \textbf{голову маски}.
+    Все три головы работают с признаками области параллельно.
+
+    \textbf{RoIAlign} извлекает из общей карты признаки рамки в виде сетки фиксированного размера.
+    \begin{enumerate}
+        \setlength{\itemsep}{0pt}
+        \setlength{\parsep}{0pt}
+        \item Переносим рамку на карту признаков и делим её на ячейки, сохраняя дробные координаты границ.
+        \item В каждой ячейке берём несколько точек. В каждой точке вычисляем значение по четырём
+            соседним узлам карты с помощью билинейной интерполяции.
+        \item Объединяем отсчёты внутри ячейки, например усреднением. Получаем одно значение
+            на ячейку в каждом канале.
+    \end{enumerate}
+    Дробные координаты помогают точно привязать маску к объекту. 
+
+    \textbf{Голова маски} выдаёт $C$ карт логитов $m\times m$, по одной на класс объекта.
+    Сигмоида переводит логит в вероятность того, что пиксель принадлежит экземпляру.
+    При обучении области с объектом берём карту истинного класса и сравниваем её
+    с разметкой по бинарной кросс-энтропии. Эту ошибку добавляем к потерям класса и рамки.
+    При прогнозе берём карту класса, который выбрала голова классификации, и масштабируем
+    её до размера уточнённой рамки на изображении.
+
+    {\centering
+        \includegraphics[width=0.96\linewidth]{kol-assets/figures/12-mask-rcnn.png}\par\nobreak
+    }
+
+    \newpage
+    \section{Билет №13}
+
+    \subsection*{Трансформеры в компьютерном зрении}
+
+    Свёртка задаёт локальное окно и общие веса. Глобальное
+    \hyperref[sec:sequence-models]{self-attention} связывает любые патчи за один слой,
+    вычисляя веса по изображению. ViT выигрывает от предобучения на больших выборках.
+
+    \subsection*{Vision Transformer (ViT)}
+
+    Делим изображение на одинаковые квадраты --- патчи.
+    Пиксели каждого патча разворачиваем в вектор и превращаем его в токен
+    одним и тем же линейным слоем. К каждому токену прибавляем обучаемый вектор,
+    который кодирует место патча на изображении. В начало последовательности
+    ставим обучаемый токен CLS со своим вектором позиции.
+
+    {\centering
+        \includegraphics[width=0.82\linewidth]{kol-assets/figures/13-vit-patches.png}\par\nobreak
+        Патч из $16\times16$ пикселей с тремя каналами RGB содержит $16\times16\times3=768$ чисел.\par
+    }
+
+    \textbf{Блок энкодера ViT.} Сначала LN нормирует каждый токен, включая CLS. Затем
+    все токены проходят параллельно через несколько голов внимания. 
+
+    {\centering
+        \includegraphics[width=0.87\linewidth]{kol-assets/figures/13-vit-encoder.png}\par
+    }
+
+    \textbf{MLP} --- многослойный перцептрон. Здесь это два полносвязных слоя с GELU между ними.
+    MLP обрабатывает каждый токен отдельно.
+
+    {\centering
+        \includegraphics[width=0.89\linewidth]{kol-assets/figures/13-vit-classifier.png}\par\nobreak
+    }
+
+    $L$ блоков энкодера располагаются последовательно.
+    После финальной LN классификатор получает CLS и выдаёт по одному логиту на класс.
+    \newpage
+    \subsection*{CLIP}
+
+    \textbf{CLIP (Contrastive Language--Image Pre-training)} учится на парах «изображение $I$ --- текст $T$».
+    Выходы энкодеров $f$ (ViT или CNN) и $g$ (Transformer) проецируем в общее пространство
+    размерности $d$ матрицами $W_I,W_T$ и нормируем. $v^\top u$ даёт косинусную близость.
+    \[
+        v=\frac{f(I)W_I}{\lVert f(I)W_I\rVert_2},\qquad
+        u=\frac{g(T)W_T}{\lVert g(T)W_T\rVert_2}.
+    \]
+    {\centering
+        \includegraphics[width=0.96\linewidth]{kol-assets/figures/13-clip-encoders.png}\par
+    }
+
+    \textbf{Контрастивное обучение.} Из батча $B$ пар $(I_i,T_i)$ получаем $B\times B$ логитов.
+    Диагональ задаёт положительные пары, остальные пары считаем отрицательными. Обучаемый
+    масштаб $e^t$ регулирует резкость softmax ($\tau$ --- температура).
+    \[
+        S_{ij}=e^t v_i^\top u_j=\frac{v_i^\top u_j}{\tau},\qquad \tau=e^{-t}.
+    \]
+    Применяем softmax по строкам для выбора текста ($R$) и по столбцам для выбора изображения ($C$).
+    Среднее кросс-энтропий двух направлений обучает оба энкодера.
+    \[
+        R_{ij}=\frac{e^{S_{ij}}}{\sum_k e^{S_{ik}}},\qquad
+        C_{ij}=\frac{e^{S_{ij}}}{\sum_k e^{S_{kj}}},\qquad
+        L_{\mathrm{CLIP}}=-\frac{1}{2B}\sum_{i=1}^{B}(\log R_{ii}+\log C_{ii}).
+    \]
+
+    \textbf{Zero-shot классификация.} Кодируем описания $K$ классов (например, \textit{a photo of a cat})
+    в векторы $u_c$. Для изображения $v$ выбираем ближайший класс без дообучения.
+    \[
+        \hat c=\arg\max_{1\le c\le K} v^\top u_c.
+    \]
+
+    {\centering
+        \includegraphics[width=0.69\linewidth]{kol-assets/figures/13-clip-zero-shot.png}\par
+    }
+
+    \textbf{Поиск.} Ранжируем тексты для изображения или изображения для текста по косинусу.
+
+    \newpage
+    \section{Билет №14}
+
+    \subsection*{Байесовский подход к статистике}
+
+    В частотном подходе параметр $\theta$ фиксирован, а выборка $D$ случайна.
+    Байесовский подход задаёт распределение $p(\theta)$ (prior) до наблюдения $D$.
+    Правдоподобие $p(D\mid\theta)$ описывает данные при заданном $\theta$.
+    Формула Байеса даёт апостериорное распределение (posterior).
+    \[
+        p(\theta\mid D)=\frac{p(D\mid\theta)p(\theta)}{p(D)},\qquad
+        p(D)=\int p(D\mid\theta)p(\theta)\,d\theta.
+    \]
+    Нормировка $p(D)$ --- обоснованность (evidence). Для дискретного $\theta$ берём сумму.
+
+    \subsection*{Байесовский вывод в машинном обучении}
+
+    Для условно независимых объектов правдоподобия перемножаются. При последовательном
+    обучении posterior становится prior для новых данных. Из posterior получаем оценки.
+    \[
+        \hat\theta_{\mathrm{MAP}}\in\operatorname*{arg\,max}_{\theta}
+        \bigl(\log p(D\mid\theta)+\log p(\theta)\bigr),\qquad
+        \hat\theta_{\mathrm{MSE}}=\EE[\theta\mid D].
+    \]
+    MAP --- мода posterior. При равномерном prior это максимум правдоподобия (MLE) на его
+    носителе. Среднее минимизирует ожидаемую квадратичную потерю, медиана --- абсолютную.
+    Для нового $x_*$, независимого от $D$ при заданном $\theta$, усредняем прогноз по posterior.
+    \[
+        p(x_*\mid D)=\int p(x_*\mid\theta)p(\theta\mid D)\,d\theta.
+    \]
+
+    \subsection*{Сопряжённые распределения}
+
+    \begingroup
+    \setlength{\abovedisplayskip}{5pt}
+    \setlength{\belowdisplayskip}{5pt}
+    \setlength{\belowdisplayshortskip}{5pt}
+    Prior сопряжён с моделью наблюдений, если posterior остаётся в том же семействе $\mathcal A$.
+    \[
+        \theta\sim\mathcal A(\alpha_0),\qquad X\mid\theta\sim\mathcal B(\beta(\theta))
+        \quad\Longrightarrow\quad \theta\mid X=x\sim\mathcal A(\alpha_1).
+    \]
+    $\mathcal B$ задаёт закон $X$ при $\theta$. Данные $x$ обновляют параметры $\alpha_0$ до $\alpha_1$.
+    Для $m$ орлов из $n$ бросков складываем показатели степеней ($q$ --- вероятность орла).
+    \[
+        p(q\mid m,n)\propto q^m(1-q)^{n-m}\,q^{a-1}(1-q)^{b-1}
+        \quad\Longrightarrow\quad
+        q\mid m,n\sim\operatorname{Beta}(a+m,b+n-m).
+    \]
+    Дирихле сопряжено с мультиномиальной моделью, нормальный prior см. в регрессии ниже.
+    \par\endgroup
+
+    {\centering
+        \includegraphics[width=0.62\linewidth]{kol-assets/figures/14-beta-update.png}\par\nobreak
+        Семь орлов из десяти. К $a$ прибавляем число орлов, к $b$ --- число решек.\par
+    }
+
+    \subsection*{Байесовская линейная регрессия}
+
+    $\Phi$ --- матрица признаков со строками $\phi(x_i)^\top$, $\alpha,\beta>0$ --- точности весов и шума.
+    \[
+        w\sim\mathcal N(0,\alpha^{-1}I),\quad
+        y_i=\phi(x_i)^\top w+\varepsilon_i,\quad
+        \varepsilon_i\overset{\mathrm{iid}}{\sim}\mathcal N(0,\beta^{-1})
+        \quad\Longrightarrow\quad y\mid w,\Phi\sim\mathcal N(\Phi w,\beta^{-1}I).
+    \]
+    Шум независим от $w$. Сдвиг нормального шума на $\Phi w$ задаёт условное среднее.
+    Независимость компонент даёт диагональную ковариацию $\beta^{-1}I$. Для $D=(\Phi,y)$ получаем
+    \[
+        w\mid D\sim\mathcal N(m_n,S_n),\qquad
+        S_n=(\alpha I+\beta\Phi^\top\Phi)^{-1},\qquad m_n=\beta S_n\Phi^\top y.
+    \]
+    MAP $m_n$ даёт \hyperref[sec:ridge-regression]{ridge} с $\lambda=\alpha/\beta$ при сумме квадратов
+    и штрафе на все веса. Для $\phi_*=\phi(x_*)$ прогнозируем функцию $f_*=\phi_*^\top w$ и ответ $y_*$.
+    \[
+        f_*\mid x_*,D\sim\mathcal N(\phi_*^\top m_n,\phi_*^\top S_n\phi_*),\qquad
+        y_*\mid x_*,D\sim\mathcal N(\phi_*^\top m_n,\phi_*^\top S_n\phi_*+\beta^{-1}).
+    \]
+    Дисперсия прогноза складывается из неопределённости весов и дисперсии шума $\beta^{-1}$.
+
+    {\centering
+        \includegraphics[width=0.56\linewidth]{kol-assets/figures/14-regression-intervals.png}\par\nobreak
+        Поточечные 95\%-интервалы для функции (зелёный) и нового наблюдения (голубой).\par
+    }
+
+    \newpage
+    \subsection*{Обоснованность (evidence) и выбор модели}
+
+    Хотим выбрать модель $M$ с наибольшей апостериорной вероятностью $P(M\mid D)$.
+    $P(M)$ --- вероятность самой модели до наблюдения данных, $p(\theta\mid M)$ ---
+    prior её параметров. Чтобы узнать, какую вероятность или плотность модель заранее
+    давала наблюдённой выборке $D$, усредняем правдоподобие по нормированному prior.
+    \[
+        p(D\mid M)=\int p(D\mid\theta,M)\,p(\theta\mid M)\,d\theta.
+    \]
+    Это \textbf{evidence}, или маргинальное правдоподобие.
+
+    По формуле Байеса $P(M\mid D)=p(D\mid M)P(M)/p(D)$. В отношении вероятностей двух
+    моделей общий знаменатель $p(D)$ сокращается.
+    \[
+        \frac{P(M_1\mid D)}{P(M_2\mid D)}
+        =\underbrace{\frac{p(D\mid M_1)}{p(D\mid M_2)}}_{\text{байесовский фактор}}
+        \cdot\underbrace{\frac{P(M_1)}{P(M_2)}}_{\text{априорные шансы}}.
+    \]
+    Байесовский фактор показывает, во сколько раз данные изменили шансы $M_1$ относительно $M_2$.
+    Если хорошая подгонка возможна лишь в области с малой априорной
+    массой, среднее правдоподобие может быть намного ниже пика (эффект Оккама).
+
+    На рисунке $y=\theta+\varepsilon$, где шум $\varepsilon\sim\mathcal N(0,0.3^2)$
+    независим от $\theta$. Модели различаются разбросом prior
+    $\theta\mid M_i\sim\mathcal N(0,\tau_i^2)$. Дисперсии $\theta$ и шума складываются.
+    \[
+        p(y\mid M_i)=\mathcal N(y\mid 0,\tau_i^2+0.3^2),\qquad \tau_1=0.3,\quad \tau_2=2.
+    \]
+
+    {\centering
+        \includegraphics[width=0.82\linewidth]{kol-assets/figures/14-model-evidence.png}\par\nobreak
+    }
+
+    Близко к нулю ($y=0.2$) узкое распределение $M_1$ даёт более высокую плотность.
+    При $y=2$ выше плотность более широкого распределения $M_2$.
+
+    \textbf{Эмпирический Байес.} В линейной регрессии интегрируем по весам $w$.
+    \[
+        p(y\mid\Phi,\alpha,\beta)=\mathcal N(y\mid 0,C),\qquad
+        C=\beta^{-1}I+\alpha^{-1}\Phi\Phi^\top.
+    \]
+    Максимизируем evidence по $\alpha,\beta$ и подставляем найденные значения в posterior весов.
+
+    \newpage
+    \section*{Источники}
+    \begin{enumerate}
+        \item Лекции Виктора Кантора и Кирилла Малкова.
+        \item \href{https://alexsavelev.ru/studnotes/ml.pdf}{Конспект Александра Савельева}.
+    \end{enumerate}
+\end{document}
+
