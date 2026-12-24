@@ -6,20 +6,11 @@
         \LARGE Билеты по машинному обучению.
     \end{center}
 
-    \setcounter{secnumdepth}{1}
-    \setcounter{tocdepth}{3}
-    {\linespread{0.97}\small
-        \setlength{\parskip}{0pt}
-        \pdfbookmark[1]{\contentsname}{contents}
-        \tableofcontents
-        \clearpage
-    }
-
-    \section[Основы обучения и базовые алгоритмы]{Билет №1}
+    \section{Билет №1}
     \linespread{1.10}\small
     \setlength{\parskip}{0.35em}
 
-    \subsection{Основа}
+    \subsection*{Основа}
 
     В датасете есть:
     \begin{itemize}
@@ -63,24 +54,23 @@
         Кривые обучения --- графики, которые показывают, как меняется качество модели в процессе обучения.
     \end{Def}
     \begin{Def}
-        Двойной спуск (double descent) --- явление, при котором с ростом числа параметров или эпох ошибка на отложенных данных сначала снижается, затем растёт, а потом снова снижается.
+        Двойной спуск (double descent) — явление, при котором ошибка модели сначала снижается, затем растёт, а потом снова снижается. Рассматривается график ошибки от количества эпох или от количества параметров.
     \end{Def}
 
     \begin{Def}
         Параметры --- находим при обучении (веса модели). Гиперпараметры --- задаём до обучения ($k$ в kNN), подбираем по валидации.
     \end{Def}
 
-    \subsection{Кросс-валидация}
+    \subsection*{Кросс-валидация}
     \begin{Def}
         Кросс-валидация — способ оценить модель на нескольких разбиениях данных, чтобы результат меньше зависел от того, какие примеры попали в train и validation.
     \end{Def}
     $K$-fold --- делим данные на $K$ частей. По очереди проверяем на каждой части, обучаем на остальных. Оценки усредняем.\\
-    Стратифицированная --- в каждой части примерно сохраняем исходные доли классов. Например, если в выборке 50\% спама, то в каждой части его тоже примерно 50\%.\\
-    Групповая --- держим объекты одной группы в одной части. Например, при обучении на книге
-    объединяем в одну группу текст с соседних страниц.\\
+    Стратифицированная --- сохраняем доли классов. Например, при классификации спам/не спам в каждой части 50\% спама.\\
+    Групповая --- держим объекты одной группы в одной части. Например, при обучение на книге - в одной группе текст из соседних страниц.\\
     Leave-one-out --- проверяем по одному объекту ($K$-fold при $K=N$). 
 
-    \subsection{Метод \texorpdfstring{$k$}{k} ближайших соседей (kNN)}
+    \subsection*{Метод $k$ ближайших соседей (kNN)}
     \begin{enumerate}
         \item Считаем расстояние от нового объекта до обучающих. Например, евклидовое:
         \[d(x,y)=\sqrt{\sum_{j=1}^{m}(x_j-y_j)^2}\]
@@ -88,21 +78,21 @@
         \item Для классификации берём наиболее частый класс, для регрессии — обычно среднее значение соседей.
     \end{enumerate}
 
-    \subsection{Центроидный классификатор}
+    \subsection*{Центроидный классификатор}
     \begin{enumerate}
         \item Для каждого класса находим средний вектор признаков (центроид).
         \item Объект относим к классу ближайшего центроида.
     \end{enumerate}
 
-    \subsection{Наивный байесовский классификатор}
+    \subsection*{Наивный байесовский классификатор}
     Признаки условно независимы при фиксированном классе $c$.
     \[
         \hat y=\operatorname*{arg\,max}_c P(c)\prod_{j=1}^{d}p(x_j\mid c),
     \]
     где $p$ --- условная вероятность или плотность. \\
-    При обучении оцениваем вероятность $P(c)$ и $P(x\mid c)$.
+    При обучение оцениваем вероятность $P(c)$ и $P(x\mid c)$
 
-    \subsection{Метод \texorpdfstring{$K$}{K} средних (KMeans)}
+    \subsection*{Метод $K$ средних (KMeans)}
     \begin{enumerate}
         \item Выбираем $K$ начальных центров.
         \item Относим каждый объект к ближайшему центру.
@@ -114,7 +104,7 @@
     \]
     где $c_i$ --- кластер объекта $i$.
 
-    \subsection{Bias--variance decomposition}
+    \subsection*{Bias--variance decomposition}
     \label{sec:bias-variance}
     \begin{itemize}
         \setlength{\itemsep}{0pt}
@@ -161,9 +151,9 @@
         \item Бустинг --- модели по очереди исправляют ошибки ансамбля $\to$ ниже смещение.
     \end{itemize}
 
-    \section[Линейные модели и регуляризация]{Билет №2}
+    \section{Билет №2}
 
-    \subsection{Линейная классификация и функции потерь}
+    \subsection*{Линейная классификация и функции потерь}
 
     В бинарной классификации $y_i\in\{-1,1\}$. Класс определяем по знаку $f(x)$.
     \[
@@ -188,7 +178,7 @@
         \item Adaline (квадратичная потеря) --- $L(M)=(1-M)^2$.
     \end{itemize}
 
-    \subsection{Градиентный спуск}
+    \subsection*{Градиентный спуск}
 
     Для $F(w)=\sum_{i=1}^{n}L(y_i,f(x_i;w))$ шаг градиентного спуска имеет вид
     \[
@@ -200,7 +190,7 @@
         В стохастическом градиентном спуске (SGD) вместо полного градиента берём градиент потери на случайном объекте или средний градиент случайного мини-батча.
     \end{Def}
 
-    \subsection{Логистическая регрессия и SVM}
+    \subsection*{Логистическая регрессия и SVM}
 
     \textbf{Логистическая регрессия.} Для $y_i\in\{0,1\}$ модель предсказывает вероятность класса $1$.
     \[
@@ -232,7 +222,7 @@
         \longrightarrow\min_{w,b}.
     \]
 
-    \subsection{Линейная и гребневая регрессия}
+    \subsection*{Линейная и гребневая регрессия}
     \label{sec:ridge-regression}
 
     \begin{Def}
@@ -259,7 +249,7 @@
         w=(X^\top X+\lambda I)^{-1}X^\top y.
     \end{align*}
 
-    \subsection{Регуляризация и LASSO}
+    \subsection*{Регуляризация и LASSO}
 
     \begin{Def}
         Регуляризация --- ограничиваем норму весов или добавляем штраф к функции потерь. Коэффициент $\lambda$ задаёт силу штрафа.
@@ -273,9 +263,9 @@
     \end{itemize}
 
     \newpage
-    \section[Метод опорных векторов]{Билет №3}
+    \section{Билет №3}
 
-    \subsection{Метод опорных векторов и разделяющая полоса}
+    \subsection*{Метод опорных векторов и разделяющая полоса}
 
     \begin{Def}
         Метод опорных векторов (SVM) строит разделяющую гиперплоскость
@@ -303,7 +293,7 @@
     \]
     Коэффициент $C>0$ задаёт штраф за нарушения отступа.
 
-    \subsection{Сведение к безусловной задаче}
+    \subsection*{Сведение к безусловной задаче}
 
     Из ограничений следует $\xi_i\ge\max(0,1-M_i)$. При фиксированных $w,b$
     целевая функция растёт с $\xi_i$, поэтому берём $\xi_i=\max(0,1-M_i)$.
@@ -314,7 +304,7 @@
     Получаем кусочно-линейную потерю (hinge loss) и $L_2$-регуляризацию.
 
     \newpage
-    \subsection{Двойственная задача и опорные векторы}
+    \subsection*{Двойственная задача и опорные векторы}
 
     Введём множители Лагранжа $\lambda_i\ge 0$ для $M_i\ge 1-\xi_i$
     и $\eta_i\ge 0$ для $\xi_i\ge 0$.
@@ -354,7 +344,7 @@
         b=y_k-\sum_{i=1}^{n}\lambda_i y_i(x_i,x_k).
     \]
 
-    \subsection{Kernel trick}
+    \subsection*{Kernel trick}
 
     \begin{Def}
         Ядро $K(x,x')=(\varphi(x),\varphi(x'))$ позволяет вычислять скалярные
@@ -376,9 +366,9 @@
     \end{itemize}
 
     \newpage
-    \section[Решающие деревья и ансамбли]{Билет №4}
+    \section{Билет №4}
 
-    \subsection{Решающие деревья и критерии разбиения}
+    \subsection*{Решающие деревья и критерии разбиения}
 
     \begin{Def}
         Решающее дерево делит объекты по условиям $x_j\le t$. Прогноз в листе ---
@@ -400,7 +390,7 @@
     \end{itemize}
     В регрессии $H=\frac1n\sum_{i=1}^{n}(y_i-\bar y)^2$, где $\bar y$ --- средний таргет узла из $n$ объектов.
 
-    \subsection{Ансамбли деревьев}
+    \subsection*{Ансамбли деревьев}
 
     \begin{itemize}
         \setlength{\itemsep}{0pt}
@@ -412,7 +402,7 @@
         \item Бустинг --- каждое следующее дерево исправляет ошибки текущего ансамбля.
     \end{itemize}
 
-    \subsection{Градиентный бустинг над деревьями (GBDT)}
+    \subsection*{Градиентный бустинг над деревьями (GBDT)}
 
     Начинаем с константы $F_0$ (среднего таргета для MSE). Повторяем шаги для $m=1,\ldots,M$.
     \begin{enumerate}
@@ -434,9 +424,9 @@
     \hyperref[sec:bias-variance]{билете №1}.
 
     \newpage
-    \section[Метрики качества и A/B-тестирование]{Билет №5}
+    \section{Билет №5}
 
-    \subsection{Офлайн-метрики классификации}
+    \subsection*{Офлайн-метрики классификации}
 
     \begin{Def}
         Офлайн-качество считаем по предсказаниям на отложенной размеченной выборке.
@@ -466,7 +456,7 @@
         \bigl[y_i\log p_i+(1-y_i)\log(1-p_i)\bigr].
     \]
 
-    \subsection{Офлайн-метрики регрессии}
+    \subsection*{Офлайн-метрики регрессии}
 
     $y_i$ --- таргет, $\hat y_i$ --- прогноз.
     \begin{align*}
@@ -479,7 +469,7 @@
     MAPE и SMAPE записаны в долях. Для MAPE $y_i\ne 0$, для SMAPE $|y_i|+|\hat y_i|>0$.
 
     \newpage
-    \subsection{Онлайн-оценка качества и A/B-тестирование}
+    \subsection*{Онлайн-оценка качества и A/B-тестирование}
 
     \begin{Def}
         A/B-тест --- случайно делим пользователей на группы, показываем вариант A
@@ -497,7 +487,7 @@
         задаём до теста.
     \end{itemize}
 
-    \subsection{Z-тест и t-тест}
+    \subsection*{Z-тест и t-тест}
 
     \textbf{Z-тест для долей.} Применяем для конверсии при достаточном числе
     успехов и неуспехов в каждой независимой группе. Проверяем $H_0\colon p_A=p_B$.
@@ -528,10 +518,10 @@
     распределений к нормальным, для больших опираемся на нормальное приближение средних.
 
     \newpage
-    \section[Обучение с подкреплением]{Билет №6}
+    \section{Билет №6}
     \label{sec:reinforcement-learning}
 
-    \subsection{Обучение с подкреплением (Reinforcement Learning)}
+    \subsection*{Обучение с подкреплением (Reinforcement Learning)}
 
     \begin{Def}
         В состоянии $s_t$ агент по стратегии $\pi$ выбирает действие $a_t$.
@@ -549,7 +539,7 @@
         Цикл взаимодействия агента со средой.
     \end{center}
 
-    \subsection{Марковский процесс принятия решений (MDP)}
+    \subsection*{Марковский процесс принятия решений (MDP)}
 
     \begin{Def}
         MDP --- модель среды $(S,A,\{P_{sa}\},\gamma,R)$.
@@ -570,7 +560,7 @@
     Дальше считаем $S,A$ конечными, награды ограниченными, а среду стационарной.
 
     \newpage
-    \subsection{\texorpdfstring{$V$}{V}-функция и уравнение Беллмана}
+    \subsection*{$V$-функция и уравнение Беллмана}
 
     Обозначим $G_t=\sum_{k=0}^{\infty}\gamma^k r_{t+k}$ --- суммарную дисконтированную
     награду с шага $t$. Тогда $G_t=r_t+\gamma G_{t+1}$.
@@ -600,7 +590,7 @@
         &= \max_{a\in A}\left[R(s,a)+\gamma\sum_{s'\in S}P_{sa}(s')V^*(s')\right].
     \end{align*}
 
-    \subsection{\texorpdfstring{$Q$}{Q}-функция и уравнение Беллмана}
+    \subsection*{$Q$-функция и уравнение Беллмана}
 
     \begin{Def}
         $Q^\pi(s,a)=\EE_\pi[G_t\mid s_t=s,a_t=a]$ --- ожидаемая награда $G_t$,
@@ -629,7 +619,7 @@
     \quad $V^*(s)=\max_{a\in A}Q^*(s,a)$.
 
     \newpage
-    \subsection{Policy Gradient Theorem}
+    \subsection*{Policy Gradient Theorem}
 
     \begin{Def}
         $\pi_\theta(a\mid s)$ --- вероятность выбрать
@@ -763,7 +753,7 @@
     \end{proof}
 
     \newpage
-    \subsection{Алгоритм REINFORCE из (2)}
+    \subsection*{Алгоритм REINFORCE из (2)}
 
     \begin{enumerate}
         \setlength{\itemsep}{0pt}
@@ -778,7 +768,7 @@
         \item Делаем шаг подъёма $\theta\gets\theta+\alpha\widehat g$ при $\alpha>0$ и повторяем.
     \end{enumerate}
 
-    \subsection{Baseline-инвариантность}
+    \subsection*{Baseline-инвариантность}
     \label{sec:baseline-invariance}
 
     \begin{prop}
@@ -813,7 +803,7 @@
         \end{align*}
     \end{proof}
 
-    \subsection{Actor--Critic}
+    \subsection*{Actor--Critic}
 
     Возвраты $G_t$ дают шумную оценку policy gradient. Чтобы снизить её дисперсию, берём
     бейзлайн $b_t=V^\pi(s_t)$. Вес действия в градиенте --- advantage $A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s)$.
@@ -831,7 +821,7 @@
     обновляют параметры энкодера.
 
     \newpage
-    \subsubsection{Обновления Actor--Critic и три варианта таргета \texorpdfstring{$y_t$}{y\_t}}
+    \subsubsection*{Обновления Actor--Critic и три варианта таргета $y_t$}
 
     Оценка advantage равна $\widehat A_t=y_t-V_\phi(s_t)$, где $y_t$ --- таргет критика.
     Актёр делает шаг подъёма с фиксированной $\widehat A_t$, критик минимизирует ошибку
@@ -865,7 +855,7 @@
         \]
     \end{enumerate}
 
-    \subsection{TRPO}
+    \subsection*{TRPO}
 
     Батч собираем по старой стратегии $\pi_{\mathrm{old}}$ и оцениваем для неё $\widehat A_t$.
     Отношение вероятностей $\rho_t(\theta)$ перевзвешивает действия батча под новую стратегию.
@@ -880,9 +870,9 @@
         \widehat{\EE}_t\Bigl[D_{\mathrm{KL}}\bigl(\pi_{\mathrm{old}}(\cdot\mid s_t)
             \,\|\,\pi_\theta(\cdot\mid s_t)\bigr)\Bigr]\le\delta.
     \]
-    Для вычисления шага приближаем цель линейно, KL --- квадратично, а ограничение проверяем линейным поиском.
+    Для вычисления шага приближаем цель линейно, KL квадратично и проверяем ограничение линейным поиском.
 
-    \subsection{PPO-penalty и PPO-clip}
+    \subsection*{PPO-penalty и PPO-clip}
 
     PPO (Proximal Policy Optimization) вычислительно проще TRPO. Штраф или клиппинг сдерживают шаг прямо в функции цели,
     которую можно оптимизировать обычными шагами градиентного подъёма по мини-батчам.
@@ -905,9 +895,9 @@
     При $\widehat A_t<0$ выигрыш от снижения вероятности насыщается на $\rho_t=1-\varepsilon$.
 
     \newpage
-    \section[Нейронные сети и обратное распространение ошибки]{Билет №7}
+    \section{Билет №7}
 
-    \subsection{Модель нейрона и нелинейности}
+    \subsection*{Модель нейрона и нелинейности}
 
     \begin{Def}
         Нейрон применяет нелинейность $f$ к взвешенной сумме входов со свободным членом.
@@ -935,7 +925,7 @@
             \end{cases}
     \end{align*}
 
-    \subsection{Граф вычислений и цепное правило}
+    \subsection*{Граф вычислений и цепное правило}
 
     Граф вычислений показывает зависимости между операциями. По цепному правилу
     складываем вклады всех путей от $x_1$ к $y$.
@@ -950,7 +940,7 @@
     \end{center}
 
     \newpage
-    \subsection{Функции потерь}
+    \subsection*{Функции потерь}
 
     \textbf{Регрессия.} Для одного объекта $v=(v_1,\ldots,v_m)$ --- прогноз,
     $y=(y_1,\ldots,y_m)$ --- правильный ответ, $m$ --- число компонент.
@@ -1004,7 +994,7 @@
     \]
 
     \newpage
-    \subsection{Обратное распространение ошибки и SGD}
+    \subsection*{Обратное распространение ошибки и SGD}
 
     \begin{center}
         \begin{tabular}{@{}cc@{}}
@@ -1030,7 +1020,7 @@
         w_{11}^{(t+1)}=w_{11}^{(t)}-\gamma_t\frac{\partial L}{\partial w_{11}}.
     \]
 
-    \subsection{Линейный слой в матричном виде}
+    \subsection*{Линейный слой в матричном виде}
 
     \textbf{Forward pass.} Вход $x\in\RR^d$, веса $W\in\RR^{m\times d}$, смещение $b\in\RR^m$.
     Считаем $u=Wx+b$, $u_i=\sum_{j=1}^{d}W_{ij}x_j+b_i$.
@@ -1048,7 +1038,7 @@
     Для выхода $v=\operatorname{ReLU}(u)$ получаем
     $\frac{\partial v}{\partial u}=\operatorname{diag}(\mathbf 1_{\{u_j>0\}})$ и
     $g_j=\frac{\partial L}{\partial v_j}\mathbf 1_{\{u_j>0\}}$.
-    \subsection{Регуляризация и архитектура}
+    \subsection*{Регуляризация и архитектура}
     \begin{itemize}
         \setlength{\itemsep}{0pt}
         \setlength{\parsep}{0pt}
@@ -1071,14 +1061,14 @@
             \sigma_j^2=\frac1m\sum_{i=1}^{m}(h_{ij}-\mu_j)^2,\qquad
             \tilde h_{ij}=\gamma_i\frac{h_{ij}-\mu_j}{\sqrt{\sigma_j^2+\varepsilon}}+\beta_i.
         \]
-        На предсказании считаем $\mu_j$ и $\sigma_j^2$ по признакам текущего объекта.
+        На предсказании берём $\mu_i$ и $\sigma_i^2$ для признакоов текущего объекта.
     \end{itemize}
 
     \newpage
-    \section[Рекуррентные сети, внимание и Transformer]{Билет №8}
+    \section{Билет №8}
     \label{sec:sequence-models}
 
-    \subsection{Рекуррентная нейросеть (RNN)}
+    \subsection*{Рекуррентная нейросеть (RNN)}
 
     Скрытое состояние $h_{t-1}$ передаём на следующий шаг. Веса общие для всех
     шагов, $h_0$ обычно нулевое. Для RNN с $\tanh$ и выходом по словарю:
@@ -1101,12 +1091,10 @@
     \[
         \frac{\partial h_t}{\partial h_s}=J_t J_{t-1}\cdots J_{s+1}
     \]
-    Из-за произведения якобианов градиент может затухать или взрываться. Чтобы решить эту проблему,
-    используют \textbf{Truncated BPTT}. Делим всю последовательность на части и в каждой части
-    используем одни и те же веса. Градиенты проталкиваем только внутри каждой части.
+    Из-за произведения якобианов градиент может затухать или взрываться. Чтобы решить эту проблему используется \textbf{Truncated BPTT}: делим всю последовательность на части, на каждой части используем один и те же веса. Градиенты проталкием не через всю последовательность, а только внутри каждой части.
 
     \newpage
-    \subsection{LSTM}
+    \subsection*{LSTM}
 
     $c_t$ хранит память, $h_t$ служит выходом ячейки.
     Пусть $z_t=[h_{t-1};x_t]$, $\sigma$ --- сигмоида.
@@ -1123,7 +1111,7 @@
         \smallskip
         {\large Ячейка LSTM\par}
     }
-    \subsection{Seq2seq}
+    \subsection*{Seq2seq}
     Обычно состоит из двух частей (например, двух RNN):
     \begin{enumerate}
         \item Encoder. Читает входную последовательность и строит её числовое представление.
@@ -1150,7 +1138,7 @@
     до $\langle\mathrm{EOS}\rangle$.
 
     \newpage
-    \subsection{Механизм внимания в seq2seq}
+    \subsection*{Механизм внимания в seq2seq}
 
     Один $h_n$ сжимает весь вход в вектор фиксированной длины. Внимание сохраняет
     все $h_i$ и собирает свой контекст $c_t$ для каждого шага. При одинаковых
@@ -1173,7 +1161,7 @@
     \end{center}
 
     \newpage
-    \subsection{Внимание в матричном виде}
+    \subsection*{Внимание в матричном виде}
 
     $Q$ --- запросы.\\
     $K$ --- ключи, по которым определяем, насколько позиция подходит запросу.\\
@@ -1186,15 +1174,14 @@
         A=\operatorname{softmax}_{\text{стр}}(S)\in\RR^{n_q\times n_k},\qquad
         Y=AV\in\RR^{n_q\times d_v}.
     \]
-    \subsection{Self-attention и многоголовое внимание}
+    \subsection*{Self-attention и многоголовое внимание}
 
     В self-attention запросы, ключи и значения строятся из одной матрицы
     токенов $X\in\RR^{n\times d}$, используя отдельные обучаемые проекции:
     \[
         Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V.
     \]
-    В multi-head attention каждая из $H$ голов использует свои проекции. Выходы конкатенируем по
-    признакам и умножаем на отдельную матрицу весов для получения необходимой размерности.
+    В multi-head attention каждая из $H$ голов использует свои проекции. Выходы конкатенируем по признакам и умнажаются на отдельную матрицу весов для получения необходимой размерности:
     \[
         Y^{(r)}=\operatorname{Attn}(XW_Q^{(r)},XW_K^{(r)},XW_V^{(r)}),\qquad
         \operatorname{MHA}(X)=[Y^{(1)}\mid\ldots\mid Y^{(H)}]W_O.
@@ -1211,7 +1198,7 @@
     \end{center}
 
     \newpage
-    \subsection{Transformer}
+    \subsection*{Transformer}
 
     \textbf{Маски.} В декодере позиция $t$ предсказывает следующий токен, используя
     только позиции $j\le t$. Перед softmax добавляем причинную маску:
@@ -1248,7 +1235,7 @@
         (q_i')^\top k_j'=q_i^\top R_i^\top R_j k_j=q_i^\top R_{j-i}k_j.
     \]
 
-    \subsubsection{Блок энкодера}
+    \subsubsection*{Блок энкодера}
 
     \[
         X
@@ -1262,11 +1249,11 @@
         Y.
     \]
 
-    \textbf{FFN} --- полносвязный слой.
+    \textbf{FFN} - полносвязный слой.
 
-    \textbf{Add \& Norm} прибавляет вход подслоя к его выходу и применяет LayerNorm.
+    \textbf{Add \& Norm} - прибавляет вход подслоя к его выходу и применяет LayerNorm.
 
-    \subsubsection{Cross-attention}
+    \subsubsection*{Cross-attention}
 
     Запросы берём из одной последовательности, а ключи и значения --- из другой.
     В декодере Transformer $U$ --- состояния после причинного self-attention,
@@ -1281,16 +1268,16 @@
         Архитектура Transformer
     \end{center}
 
-    \subsubsection{GPT}
+    \subsubsection*{GPT}
 
     GPT --- авторегрессионный Transformer типа decoder-only. В его блоках работают
     причинное self-attention и FFN. Линейный слой и softmax дают распределение
     следующего токена по уже известному префиксу.
 
     \newpage
-    \section[Языковые модели и их обучение]{Билет №9}
+    \section{Билет №9}
 
-    \subsection{Построение языковой модели}
+    \subsection*{Построение языковой модели}
 
     Языковая модель задаёт вероятность последовательности токенов. Пусть $V$ --- словарь,
     $w_{<t}$ --- префикс перед токеном $w_t$, а $w_T=\langle\mathrm{EOS}\rangle$.
@@ -1306,7 +1293,7 @@
         \qquad \mathrm{PPL}=\exp(L_{\mathrm{LM}}).
     \]
 
-    \subsection{\texorpdfstring{$N$}{N}-граммные языковые модели}
+    \subsection*{$N$-граммные языковые модели}
     \label{sec:ngram-language-models}
 
     Рассматриваем $N$ последовательных слов.
@@ -1315,6 +1302,10 @@
         \widehat p_{\mathrm{ML}}(w\mid h)=\frac{C(h,w)}{C(h)},\qquad
         C(h)=\sum_{v\in V}C(h,v).
     \]
+    \begin{itemize}
+        \item \(C(h,w)\) — сколько раз после контекста \(h\) встретилось слово \(w\).
+        \item \(C(h)\) — сколько всего раз после контекста \(h\) встречалось какое-либо слово.
+    \end{itemize}
     С ростом $N$ счётчики разреживаются. Новое продолжение получает ноль, а при $C(h)=0$
     оценка не определена.
     \begin{center}
@@ -1322,7 +1313,7 @@
         Окно триграммной модели
     \end{center}
 
-    \subsection{Сглаживание Лапласа}
+    \subsection*{Сглаживание Лапласа}
 
     Добавляем единицу к счётчику каждого из $|V|$ возможных продолжений.
     Все токены получают положительную вероятность. При $C(h)=0$ распределение равномерно.
@@ -1331,7 +1322,7 @@
     \]
 
     \newpage
-    \subsection{Нейросетевые языковые модели}
+    \subsection*{Нейросетевые языковые модели}
 
     RNN или Transformer (\hyperref[sec:sequence-models]{билет~№8}) строит общее для всех префиксов
     отображение в скрытое состояние $h_t$ перед прогнозом $w_t$.
@@ -1340,7 +1331,7 @@
         z_t=h_tW_{\mathrm{out}}+b,\qquad p_\theta(\cdot\mid w_{<t})=\operatorname{softmax}(z_t).
     \]
 
-    \subsection{Эмбеддинги}
+    \subsection*{Эмбеддинги}
     Представляем токен или документ вектором.
 
     \begin{itemize}
@@ -1364,8 +1355,8 @@
         В матрице $A$ строки отвечают термам, столбцы --- документам. К ней можно применить SVD.
 
         \item \textbf{Word2Vec.} Skip-gram предсказывает каждого соседа по центральному слову.
-        CBOW, наоборот, по контексту предсказывает центральное слово.
-        При negative sampling переходим от условной вероятности к определению того, входит ли слово в контекст.
+        CBOW - наоборот, по контексту предсказывает центральное слово.
+        При negative sampling переходим от условной вероятности к дискриминации - слово в контексте или нет.
         \begin{center}
             \includegraphics[width=0.63\linewidth]{kol-assets/figures/09-word2vec.png}\par\nobreak
             Skip-gram и CBOW в Word2Vec
@@ -1384,7 +1375,7 @@
         Параметр $\alpha>0$ задаёт рост веса (в оригинале $\alpha=3/4$, $x_{\max}=100$).
     \end{itemize}
 
-    \subsection{Transformer-Encoder. BERT}
+    \subsection*{Transformer-Encoder. BERT}
 
     Стопка энкодеров (\hyperref[sec:sequence-models]{билет~№8}) использует двунаправленное
     self-attention, поэтому каждая позиция видит токены слева и справа.
@@ -1411,7 +1402,7 @@
     \textbf{NSP (Next Sentence Prediction).} По выходу \texttt{[CLS]} определяем,
     следует ли $B$ за $A$ в корпусе. В половине примеров $B$ взято случайно.
 
-    \subsection{Transformer-Decoder. GPT}
+    \subsection*{Transformer-Decoder. GPT}
 
     GPT использует блоки с причинным self-attention, FFN, остаточными связями и нормализацией
     (\hyperref[sec:sequence-models]{билет~№8}). На позиции $t$ видны позиции $j\le t$,
@@ -1421,7 +1412,7 @@
         Сдвиг целей при обучении GPT
     \end{center}
 
-    \subsection{Pre-training и post-training больших языковых моделей}
+    \subsection*{Pre-training и post-training больших языковых моделей}
 
     \textbf{Pre-training.} На большом текстовом корпусе учим базовую причинную модель
     предсказывать следующий токен по $L_{\mathrm{LM}}$.
@@ -1430,7 +1421,7 @@
     (Supervised Fine-Tuning) подаём инструкцию $x$ и эталонный ответ $y$ одной строкой.
     Считаем потерю по токенам ответа, включая конец. 
 
-    \subsection{PEFT. Prompt Tuning и LoRA}
+    \subsection*{PEFT. Prompt Tuning и LoRA}
 
     PEFT (Parameter-Efficient Fine-Tuning) обучает малую долю параметров.
 
@@ -1459,7 +1450,7 @@
         \includegraphics[width=0.57\linewidth]{kol-assets/figures/09-lora.png}\par\nobreak
         Замороженная проекция и обучаемая ветвь LoRA
     \end{center}
-    \subsection{Выравнивание (alignment). RLHF}
+    \subsection*{Выравнивание (alignment). RLHF}
 
     Выравнивание подстраивает ответы под заданные предпочтения. В RLHF (Reinforcement Learning
     from Human Feedback) берём модель после SFT как старт и фиксированный референс $\pi_{\mathrm{ref}}$.
@@ -1486,9 +1477,9 @@
         Этапы RLHF
     \end{center}
 
-    \subsection{PPO, DPO и GRPO в выравнивании}
+    \subsection*{PPO, DPO и GRPO в выравнивании}
 
-    \subsubsection{PPO (Proximal Policy Optimization)}
+    \subsubsection*{PPO (Proximal Policy Optimization)}
 
     Состояние $s_t=(x,y_{<t})$ --- префикс, действие $a_t=y_t$ --- следующий токен.
     Из $\pi_{\mathrm{old}}$ сэмплируем батч и распределяем награду по шагам до $T$.
@@ -1509,7 +1500,7 @@
     Стратегию $\pi_{\mathrm{old}}$ и оценки $\widehat A_t$ фиксируем на батч.
     Критик минимизирует $\widehat{\EE}_t[(V_\psi(s_t)-G_t)^2]$.
 
-    \subsubsection{DPO (Direct Preference Optimization)}
+    \subsubsection*{DPO (Direct Preference Optimization)}
 
     По готовым парам учим модель давать $y^+$ больший выигрыш относительно референса, чем $y^-$.
     \[
@@ -1518,7 +1509,7 @@
     \]
     $\pi(y\mid x)$ --- произведение вероятностей токенов ответа. $\beta\ell_\theta$ --- неявная награда.
 
-    \subsubsection{GRPO (Group Relative Policy Optimization)}
+    \subsubsection*{GRPO (Group Relative Policy Optimization)}
 
     Из $\pi_{\mathrm{old}}$ сэмплируем $G$ ответов на промпт $x$. Награды $R_i$ даёт модель
     или проверяющая программа. Критика заменяют среднее $\bar R$ и стандартное отклонение
@@ -1541,9 +1532,9 @@
     }
 
     \newpage
-    \section[Свёрточные нейросети]{Билет №10}
+    \section{Билет №10}
 
-    \subsection{Задачи компьютерного зрения}
+    \subsection*{Задачи компьютерного зрения}
 
     \begin{itemize}
         \setlength{\itemsep}{0pt}
@@ -1567,14 +1558,14 @@
         \includegraphics[width=0.97\linewidth]{kol-assets/figures/10-vision-tasks.png}\par\nobreak
     }
 
-    \subsection{Свёрточные нейронные сети}
+    \subsection*{Свёрточные нейронные сети}
 
     Бэкбон CNN чередует свёртки, нелинейности и уменьшение разрешения.
     Ранние слои выделяют границы и текстуры, глубокие собирают более крупные структуры.
     Голова преобразует признаки в ответ задачи.
 
     \newpage
-    \subsection{Свёрточный слой}
+    \subsection*{Свёрточный слой}
 
     Каждый фильтр $F_m$ размера $k_h\times k_w\times C_{\mathrm{in}}$ даёт одну из $C_{\mathrm{out}}$ карт.
     Для дополненного входа $\widetilde X$ и шагов $s_h,s_w$ отклик $Y_{ijm}$ равен скалярному
@@ -1597,7 +1588,7 @@
         \includegraphics[width=0.60\linewidth]{kol-assets/figures/10-stride-padding.png}\par\nobreak
     }
 
-    \subsection{Слой max-pooling}
+    \subsection*{Слой max-pooling}
 
     В каждом канале берём максимум по каждому окну $k_h\times k_w$. При max-pooling градиент передаётся только тому элементу, который был выбран максимумом.
     
@@ -1606,7 +1597,7 @@
     }
 
     \newpage
-    \subsection{Эволюция архитектур}
+    \subsection*{Эволюция архитектур}
 
     \textbf{AlexNet (ILSVRC 2012).} Пять свёрточных и три полносвязных слоя, ReLU,
     max-pooling на части карт и dropout в полносвязной части.
@@ -1652,14 +1643,14 @@
     }
 
     \newpage
-    \section[Детекция объектов]{Билет №11}
+    \section{Билет №11}
     \label{sec:object-detection}
 
-    \subsection{Object detection}
+    \subsection*{Object detection}
 
-    Детектор выдаёт классы объектов и их рамки (bounding boxes).
+    По изображению детектор выдаёт список классов и bounding box.
 
-    \subsection{Метрики}
+    \subsection*{Метрики}
 
     \textbf{IoU и Dice.} Для рамок $B,G$ обозначим площадь через $|\cdot|$.
     \[
@@ -1703,7 +1694,7 @@
     }
 
     \newpage
-    \subsection{Two-stage детекторы}
+    \subsection*{Two-stage детекторы}
 
     Первая стадия предлагает области (region proposals), вторая определяет класс
     и уточняет координаты каждой области.
@@ -1744,7 +1735,7 @@
         \end{cases}
     \]
 
-    \subsubsection{Faster R-CNN}
+    \subsubsection*{Faster R-CNN}
 
     \begin{enumerate}
         \setlength{\itemsep}{0pt}
@@ -1777,7 +1768,7 @@
         Порядок вычислений в семействе R-CNN\par
     }
 
-    \subsection{One-stage детекторы}
+    \subsection*{One-stage детекторы}
 
     Головы сразу предсказывают рамки и конечные классы на карте признаков.
     На выходе применяют порог уверенности и NMS.
@@ -1841,7 +1832,7 @@
     отбор по ошибке), Smooth $L_1$ --- на положительных. Потерю делим на число положительных.
 
     \newpage
-    \subsubsection{YOLOv3}
+    \subsubsection*{YOLOv3}
 
     Бэкбон Darknet-53 с остаточными блоками строит карты разного разрешения.
     YOLOv3 использует пирамиду по принципу FPN (Feature Pyramid Network), чтобы
@@ -1868,9 +1859,9 @@
     }
 
     \newpage
-    \section[Сегментация изображений]{Билет №12}
+    \section{Билет №12}
 
-    \subsection{Object segmentation}
+    \subsection*{Object segmentation}
 
     \textbf{Семантическая сегментация} назначает класс каждому пикселю.
     \textbf{Сегментация экземпляров} выдаёт отдельную маску для каждого объекта,
@@ -1891,7 +1882,7 @@
     Для \hyperref[sec:object-detection]{IoU и Dice} считаем мощности множеств пикселей масок.
     mIoU --- среднее IoU по классам.
 
-    \subsection{Up-sampling}
+    \subsection*{Up-sampling}
 
     Up-sampling увеличивает размер карты по каждому каналу.
     Можно либо копировать значения, либо вставлять нули.
@@ -1901,17 +1892,15 @@
     }
 
     \newpage
-    \subsection{Up-pooling (max-unpooling)}
+    \subsection*{Up-pooling (max-unpooling)}
 
-    Делаем \hyperlink{section.10}{max-pooling} и сохраняем индексы максимумов. При восстановлении
-    ставим максимумы на старые места и заполняем остальные позиции нулями.
-    Значения, отброшенные при max-pooling, теряются.
+    Делаем \hyperlink{section.10}{max-pooling}, сохраняем индексы максимума. Восстанавливаем: ставим максимумы на старые места, остальное - нули. Значения, отброшенные при max-pooling, теряются.
 
     {\centering
         \includegraphics[width=0.66\linewidth]{kol-assets/figures/12-max-unpooling.png}\par\nobreak
     }
 
-    \subsection{Transposed convolution}
+    \subsection*{Transposed convolution}
 
     «Обратная» операция к свёртке.
 
@@ -1928,14 +1917,14 @@
         =\begin{pmatrix}1&4&4\\6&16&8\\9&12&0\end{pmatrix}.
     \]
 
-    \subsection{Dilation}
+    \subsection*{Dilation}
 
     {\centering
         \includegraphics[width=0.43\linewidth]{kol-assets/figures/12-dilation.png}\par\nobreak
     }
 
     \newpage
-    \subsection{Interpolation}
+    \subsection*{Interpolation}
 
     При увеличении карты признаков или логитов интерполяция вычисляет значения
     в новых позициях по соседним отсчётам исходной карты.
@@ -1949,7 +1938,7 @@
     окрестность и кубические функции. Обе операции используют фиксированные правила.
     Для дискретных меток используем ближайшего соседа.
 
-    \subsection{Fully Convolutional Networks (FCN)}
+    \subsection*{Fully Convolutional Networks (FCN)}
 
     Сеть сохраняет пространственную структуру карт. Свёртка $1\times1$ выдаёт логиты классов
     в каждой позиции, а up-sampling приводит грубую карту логитов к разрешению изображения.
@@ -1960,7 +1949,7 @@
     }
 
     \newpage
-    \subsection{DeConvNet}
+    \subsection*{DeConvNet}
 
     Кодировщик уменьшает карты и собирает контекст. Декодер увеличивает карты через
     unpooling по сохранённым индексам и уплотняет их обучаемыми свёртками.
@@ -1969,7 +1958,7 @@
         \includegraphics[width=0.96\linewidth]{kol-assets/figures/12-deconvnet.png}\par
     }
 
-    \subsection{U-Net}
+    \subsection*{U-Net}
 
     После каждого увеличения декодер конкатенирует по каналам свои признаки и карту
     кодировщика того же разрешения (skip connection). Так в декодер поступают детали
@@ -1983,7 +1972,7 @@
     }
 
     \newpage
-    \subsection{DeepLab}
+    \subsection*{DeepLab}
 
     Дилатированные свёртки собирают контекст, сохраняя разрешение карты.
     В DeepLabv3 модуль ASPP (Atrous Spatial Pyramid Pooling) параллельно применяет
@@ -1994,7 +1983,7 @@
         \includegraphics[width=0.47\linewidth]{kol-assets/figures/12-deeplab-aspp.png}\par\nobreak
     }
 
-    \subsection{PSPNet}
+    \subsection*{PSPNet}
 
     Pyramid pooling усредняет одну карту признаков до сеток $1\times1$, $2\times2$,
     $3\times3$ и $6\times6$. Каждую ветвь обрабатывают свёрткой $1\times1$ и увеличивают
@@ -2005,7 +1994,7 @@
     }
 
     \newpage
-    \subsection{Mask R-CNN}
+    \subsection*{Mask R-CNN}
 
     Как в \hyperref[sec:object-detection]{Faster R-CNN}, бэкбон строит общую карту признаков,
     а RPN предлагает рамки. Каждая рамка задаёт область-кандидат \textbf{RoI} (Region of Interest).
@@ -2037,15 +2026,15 @@
     }
 
     \newpage
-    \section[Vision Transformer и CLIP]{Билет №13}
+    \section{Билет №13}
 
-    \subsection{Трансформеры в компьютерном зрении}
+    \subsection*{Трансформеры в компьютерном зрении}
 
     Свёртка задаёт локальное окно и общие веса. Глобальное
     \hyperref[sec:sequence-models]{self-attention} связывает любые патчи за один слой,
     вычисляя веса по изображению. ViT выигрывает от предобучения на больших выборках.
 
-    \subsection{Vision Transformer (ViT)}
+    \subsection*{Vision Transformer (ViT)}
 
     Делим изображение на одинаковые квадраты --- патчи.
     Пиксели каждого патча разворачиваем в вектор и превращаем его в токен
@@ -2075,7 +2064,7 @@
     $L$ блоков энкодера располагаются последовательно.
     После финальной LN классификатор получает CLS и выдаёт по одному логиту на класс.
     \newpage
-    \subsection{CLIP}
+    \subsection*{CLIP}
 
     \textbf{CLIP (Contrastive Language--Image Pre-training)} учится на парах «изображение $I$ --- текст $T$».
     Выходы энкодеров $f$ (ViT или CNN) и $g$ (Transformer) проецируем в общее пространство
@@ -2115,9 +2104,9 @@
     \textbf{Поиск.} Ранжируем тексты для изображения или изображения для текста по косинусу.
 
     \newpage
-    \section[Байесовские методы]{Билет №14}
+    \section{Билет №14}
 
-    \subsection{Байесовский подход к статистике}
+    \subsection*{Байесовский подход к статистике}
 
     В частотном подходе параметр $\theta$ фиксирован, а выборка $D$ случайна.
     Байесовский подход задаёт распределение $p(\theta)$ (prior) до наблюдения $D$.
@@ -2129,7 +2118,7 @@
     \]
     Нормировка $p(D)$ --- обоснованность (evidence). Для дискретного $\theta$ берём сумму.
 
-    \subsection{Байесовский вывод в машинном обучении}
+    \subsection*{Байесовский вывод в машинном обучении}
 
     Для условно независимых объектов правдоподобия перемножаются. При последовательном
     обучении posterior становится prior для новых данных. Из posterior получаем оценки.
@@ -2145,7 +2134,7 @@
         p(x_*\mid D)=\int p(x_*\mid\theta)p(\theta\mid D)\,d\theta.
     \]
 
-    \subsection{Сопряжённые распределения}
+    \subsection*{Сопряжённые распределения}
 
     \begingroup
     \setlength{\abovedisplayskip}{5pt}
@@ -2171,7 +2160,7 @@
         Семь орлов из десяти. К $a$ прибавляем число орлов, к $b$ --- число решек.\par
     }
 
-    \subsection{Байесовская линейная регрессия}
+    \subsection*{Байесовская линейная регрессия}
 
     $\Phi$ --- матрица признаков со строками $\phi(x_i)^\top$, $\alpha,\beta>0$ --- точности весов и шума.
     \[
@@ -2200,7 +2189,7 @@
     }
 
     \newpage
-    \subsection{Обоснованность (evidence) и выбор модели}
+    \subsection*{Обоснованность (evidence) и выбор модели}
 
     Хотим выбрать модель $M$ с наибольшей апостериорной вероятностью $P(M\mid D)$.
     $P(M)$ --- вероятность самой модели до наблюдения данных, $p(\theta\mid M)$ ---
@@ -2245,7 +2234,6 @@
 
     \newpage
     \section*{Источники}
-    \addcontentsline{toc}{section}{Источники}
     \begin{enumerate}
         \item Лекции Виктора Кантора и Кирилла Малкова.
         \item \href{https://alexsavelev.ru/studnotes/ml.pdf}{Конспект Александра Савельева}.
